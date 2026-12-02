@@ -38,6 +38,11 @@ export function ResourceTable<T extends object>({ resource, columns, actions, on
     {resource.setOffset&&<OffsetPager offset={resource.offset??0} limit={resource.limit??20} total={resource.total??0} onChange={resource.setOffset}/>}
   </ResourceView>;
 }
+/** Từ chối một bản nháp: ghi chú là BẮT BUỘC (backend trả 422 nếu thiếu); người gửi xem được lý do để sửa lại. */
+export function RejectDialog({ title, onClose, onReject }: { title: string; onClose: () => void; onReject: (note: string) => Promise<void> }) {
+  return <EditDialog title={title} fields={[{ key: 'note', label: 'Lý do từ chối', type: 'textarea', required: true, maxLength: 500, hint: 'Nêu rõ cần sửa gì để người soạn làm lại.' }]} initial={{ note: '' }} onClose={onClose}
+    validate={d => String(d.note || '').trim() ? '' : 'Cần ghi lý do từ chối.'} onSave={async d => { await onReject(String(d.note).trim()); }} />;
+}
 export function EditDialog({ title, fields, initial, onClose, onSave, validate }: {title:string;fields:Field[];initial:Row;onClose:()=>void;onSave:(draft:Row)=>Promise<void>;validate?:(draft:Row)=>string}) {
   const [draft,setDraft]=useState(initial),[busy,setBusy]=useState(false),[error,setError]=useState(''),[fieldErrors,setFieldErrors]=useState<Record<string,string>>({});
   const form=useRef<HTMLFormElement>(null);

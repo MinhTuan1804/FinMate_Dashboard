@@ -6,11 +6,11 @@ import { OpsTicketsPage } from './ops/OpsTicketsPage';
 import { OpsTicketDetailPage } from './ops/OpsTicketDetailPage';
 import { OpsApprovalsPage } from './ops/OpsApprovalsPage';
 import { OpsDashboardPage } from './ops/OpsDashboardPage';
+import { OpsDataRequestsPage } from './ops/OpsDataRequestsPage';
 import { OpsMonitoringPage } from './ops/OpsMonitoringPage';
 import { OpsCannedRepliesPage } from './ops/OpsCannedRepliesPage';
 import { OpsAuditPage } from './ops/OpsAuditPage';
 import { OpsAiStatsPage } from './ops/OpsAiStatsPage';
-import { AgentSandboxPage } from './AgentSandboxPage';
 import { AgentUsagePage } from './AgentUsagePage';
 import { EconomicFeedsPage } from './EconomicFeedsPage';
 import { CatalogPage, DashboardPage, LogsPage, UsersPage, DeletionsPage } from './CorePages';
@@ -27,12 +27,13 @@ import { PageHeader } from './Shared';
 
 const KnowledgeLibraryPage=lazy(()=>import('./modules/KnowledgePage').then(m=>({default:m.KnowledgeLibraryPage})));
 const AssumptionsPage=lazy(()=>import('./modules/AssumptionsPage').then(m=>({default:m.AssumptionsPage})));
+const ForecastConfigPage=lazy(()=>import('./modules/ForecastConfigPage').then(m=>({default:m.ForecastConfigPage})));
+const StaffCatalogPage=lazy(()=>import('./modules/StaffCatalogPage').then(m=>({default:m.StaffCatalogPage})));
 const ForecastPage=lazy(()=>import('./modules/ForecastPage').then(m=>({default:m.ForecastPage})));
 const CommunityPage=lazy(()=>import('./modules/CommunityPage').then(m=>({default:m.CommunityPage})));
 const LegalPage=lazy(()=>import('./modules/LegalPage').then(m=>({default:m.LegalPage})));
 const SubscriptionsPage=lazy(()=>import('./modules/SubscriptionsPage').then(m=>({default:m.SubscriptionsPage})));
-const PendingDataPage=lazy(()=>import('./modules/DevelopmentPages').then(m=>({default:m.PendingDataPage})));
-const KpiOverviewPage=lazy(()=>import('./modules/DevelopmentPages').then(m=>({default:m.KpiOverviewPage})));
+const KpiPage=lazy(()=>import('./modules/KpiPage').then(m=>({default:m.KpiPage})));
 const MarketPage=lazy(()=>import('./modules/MarketPage').then(m=>({default:m.MarketPage})));
 
 function Require({caps,need,children}:{caps:string[];need:string|string[];children:ReactElement}){return hasAny(caps,need)?children:<PageHeader title="Bạn không có quyền mở trang này" description="Quyền có thể đã thay đổi. Chọn một trang được cấp quyền trong menu hoặc tải lại quyền."/>}
@@ -63,13 +64,17 @@ export function App() {
     {ops&&<><Route path="/ops/dashboard" element={need('ViewDashboard',<OpsDashboardPage/>)}/><Route path="/ops/tickets" element={need('HandleTickets',<OpsTicketsPage/>)}/><Route path="/ops/tickets/:id" element={need('HandleTickets',<OpsTicketDetailPage me={ops}/>)}/><Route path="/ops/approvals" element={need(['ProposeApprovals','DecideApprovals'],<OpsApprovalsPage me={ops}/>)}/><Route path="/ops/forecast-feedback" element={<Navigate to="/ops/forecast" replace/>}/><Route path="/ops/forecast-accuracy" element={<Navigate to="/ops/forecast" replace/>}/><Route path="/ops/canned-replies" element={need('ManageCannedReplies',<OpsCannedRepliesPage/>)}/><Route path="/ops/monitoring" element={need('ViewMonitoring',<OpsMonitoringPage me={ops}/>)}/><Route path="/ops/audit" element={need('ViewOpsAudit',<OpsAuditPage/>)}/><Route path="/ops/ai-stats" element={need('ViewAiStats',<OpsAiStatsPage/>)}/></>}
     <Route path="/ops/knowledge" element={need('ManageAgentContent',<KnowledgeLibraryPage me={ops}/>)}/><Route path="/ops/assumptions" element={need('ManageAgentContent',<AssumptionsPage me={ops}/>)}/>
     <Route path="/ops/forecast" element={need(['ViewMonitoring','HandleTickets'],<ForecastPage me={ops}/>)}/>
+    <Route path="/ops/kpi" element={need('ViewProductKpi',<KpiPage/>)}/>
+    <Route path="/ops/data-requests" element={need('HandleDataRequests',<OpsDataRequestsPage me={ops}/>)}/>
+    <Route path="/ops/catalog" element={need('MaintainCatalog',<StaffCatalogPage/>)}/>
+    <Route path="/ops/forecast-config" element={need(['DraftForecastConfig','ApproveForecastConfig'],<ForecastConfigPage me={ops}/>)}/>
     <Route path="/ops/community" element={need('ModerateCommunity',<CommunityPage me={ops}/>)}/>
     <Route path="/ops/legal" element={need('ManageLegalDocuments',<LegalPage me={ops}/>)}/>
     <Route path="/ops/subscriptions" element={need('ManageSubscriptionPlans',<SubscriptionsPage/>)}/>
     {!isAdmin&&<><Route path="/" element={<Navigate to={home} replace/>}/><Route path="/profile" element={<ProfilePage profile={profile} onLogout={signOut}/>}/></>}
-    {isAdmin&&<><Route path="/overview" element={<KpiOverviewPage/>}/><Route path="/markets" element={<MarketPage/>}/><Route path="/" element={<DashboardPage/>}/><Route path="/users" element={<UsersPage currentUserId={profile?.id}/>}/><Route path="/roles" element={<RolesPage currentUserId={profile?.id}/>}/><Route path="/audit-logs" element={<LogsPage/>}/><Route path="/data-deletion" element={<DeletionsPage/>}/>
+    {isAdmin&&<><Route path="/overview" element={<KpiPage/>}/><Route path="/markets" element={<MarketPage/>}/><Route path="/" element={<DashboardPage/>}/><Route path="/users" element={<UsersPage currentUserId={profile?.id}/>}/><Route path="/roles" element={<RolesPage currentUserId={profile?.id}/>}/><Route path="/audit-logs" element={<LogsPage/>}/><Route path="/data-deletion" element={<DeletionsPage/>}/>
     <Route path="/categories" element={<CatalogPage kind="categories"/>}/><Route path="/providers" element={<ProvidersPage/>}/><Route path="/finance-methods" element={<FinanceMethodsPage/>}/><Route path="/goal-templates" element={<CatalogPage kind="goal-templates"/>}/><Route path="/survey" element={<SurveyPage/>}/>
-    <Route path="/settings" element={<SettingsRedirect/>}/><Route path="/settings/system" element={<SystemSettingsPage/>}/><Route path="/settings/economic" element={<EconomicFeedsPage/>}/><Route path="/settings/ai" element={<AiSettingsLayout/>}><Route index element={<Navigate to="dictionary" replace/>}/><Route path="dictionary" element={<DictionaryPage/>}/><Route path="rules" element={<RulesPage/>}/><Route path="knowledge" element={<KnowledgePage/>}/><Route path="rasa" element={<Navigate to="/settings/ai/dictionary" replace/>}/></Route><Route path="/sync" element={<PendingDataPage kind="sync"/>}/><Route path="/ai-learning" element={<AiLearningPage/>}/><Route path="/agent-sandbox" element={<AgentSandboxPage/>}/><Route path="/ai-usage" element={<AgentUsagePage/>}/><Route path="/profile" element={<ProfilePage profile={profile} onLogout={signOut}/>}/>
+    <Route path="/settings" element={<SettingsRedirect/>}/><Route path="/settings/system" element={<SystemSettingsPage/>}/><Route path="/settings/economic" element={<EconomicFeedsPage/>}/><Route path="/settings/ai" element={<AiSettingsLayout/>}><Route index element={<Navigate to="dictionary" replace/>}/><Route path="dictionary" element={<DictionaryPage/>}/><Route path="rules" element={<RulesPage/>}/><Route path="knowledge" element={<KnowledgePage/>}/><Route path="rasa" element={<Navigate to="/settings/ai/dictionary" replace/>}/></Route><Route path="/sync" element={<Navigate to="/ops/monitoring" replace/>}/><Route path="/ai-learning" element={<AiLearningPage/>}/><Route path="/agent-sandbox" element={<Navigate to="/ai-usage" replace/>}/><Route path="/ai-usage" element={<AgentUsagePage/>}/><Route path="/profile" element={<ProfilePage profile={profile} onLogout={signOut}/>}/>
     <Route path="/dashboard" element={<Navigate to="/" replace/>}/><Route path="/provider-configs" element={<Navigate to="/providers" replace/>}/><Route path="/survey-questions" element={<Navigate to="/survey" replace/>}/><Route path="/ai-rules" element={<Navigate to="/settings/ai/rules" replace/>}/><Route path="/ai-config" element={<Navigate to="/settings/ai/dictionary" replace/>}/></>}
   </Route><Route path="*" element={<Navigate to="/" replace/>}/></Routes>;
 }

@@ -67,6 +67,13 @@
     },
     "groupFunds": {
       "type": "bool"
+    },
+    "goalMarketAlerts": {
+      "type": "bool"
+    },
+    "dataExport": {
+      "type": "bool",
+      "default": true
     }
   },
   "GroupSettings": {
@@ -99,6 +106,40 @@
       "default": 3,
       "min": 1.0,
       "max": 20.0
+    },
+    "debtReminderCooldownHours": {
+      "type": "int",
+      "default": 24,
+      "min": 1.0,
+      "max": 168.0
+    },
+    "maxBillsPerPage": {
+      "type": "int",
+      "default": 50,
+      "min": 10.0,
+      "max": 200.0
+    },
+    "inviteLinkBaseUrl": {
+      "type": "string",
+      "default": "https://finmate.app/join"
+    },
+    "userSearchLimit": {
+      "type": "int",
+      "default": 20,
+      "min": 1.0,
+      "max": 1000.0
+    },
+    "userSearchWindowMinutes": {
+      "type": "int",
+      "default": 60,
+      "min": 1.0,
+      "max": 1440.0
+    },
+    "maxInviteSuggestions": {
+      "type": "int",
+      "default": 10,
+      "min": 1.0,
+      "max": 50.0
     }
   },
   "SupportSettings": {
@@ -333,6 +374,28 @@
     },
     "costTypes": {
       "type": "IReadOnlyList<MarketCostType>"
+    },
+    "trustedDomains": {
+      "type": "IReadOnlyList<MarketTrustedDomain>"
+    },
+    "gold": {
+      "type": "GoldSettings"
+    },
+    "goalTopics": {
+      "type": "IReadOnlyList<GoalMarketTopic>"
+    },
+    "goalAlerts": {
+      "type": "GoalMarketAlertSettings"
+    },
+    "assumptionRules": {
+      "type": "IReadOnlyList<MarketAssumptionRule>"
+    },
+    "fuelReleaseLinkText": {
+      "type": "string",
+      "default": "Thông tin về việc điều hành giá xăng dầu"
+    },
+    "fuelReleaseNames": {
+      "type": "IReadOnlyList<FuelReleaseName>"
     }
   },
   "LimitSettings": {
@@ -473,6 +536,9 @@
       "default": 50,
       "min": 1.0,
       "max": 100.0
+    },
+    "planWarningTexts": {
+      "type": "IReadOnlyDictionary<string, string>"
     }
   },
   "ForecastHoliday": {
@@ -760,6 +826,31 @@
     },
     "llmOutputUsdPerMillion": {
       "type": "IReadOnlyDictionary<string, double>"
+    },
+    "savingParamKeys": {
+      "type": "IReadOnlyList<string>",
+      "default": [
+        "goals_pct",
+        "saving_pct",
+        "contribution_pct",
+        "long_term_pct",
+        "financial_freedom_pct"
+      ]
+    },
+    "cutSuggestionPercent": {
+      "type": "int",
+      "default": 10,
+      "min": 0.0,
+      "max": 50.0
+    },
+    "surveySavingShare": {
+      "type": "IReadOnlyDictionary<string, int>"
+    },
+    "surveySpendEstimate": {
+      "type": "IReadOnlyDictionary<string, long>"
+    },
+    "texts": {
+      "type": "IReadOnlyDictionary<string, string>"
     }
   },
   "CategorySettings": {
@@ -1028,6 +1119,18 @@
     },
     "listenerHealth": {
       "type": "ListenerHealthSettings"
+    },
+    "loans": {
+      "type": "LoanSettings"
+    },
+    "dataExport": {
+      "type": "DataExportSettings"
+    },
+    "kpi": {
+      "type": "KpiSettings"
+    },
+    "opsNotifications": {
+      "type": "OpsNotificationSettings"
     }
   },
   "CategoryColor": {
@@ -1170,6 +1273,165 @@
     "action": {
       "type": "string",
       "maxLength": 500
+    }
+  },
+  "LoanSettings": {
+    "suggestWindowHours": {
+      "type": "int",
+      "default": 72,
+      "min": 1.0,
+      "max": 720.0
+    },
+    "maxSuggestions": {
+      "type": "int",
+      "default": 3,
+      "min": 1.0,
+      "max": 10.0
+    },
+    "reminderDaysBefore": {
+      "type": "int",
+      "default": 3,
+      "min": 0.0,
+      "max": 30.0
+    },
+    "overdueRepeatDays": {
+      "type": "int",
+      "default": 7,
+      "min": 1.0,
+      "max": 60.0
+    },
+    "maxOverdueReminders": {
+      "type": "int",
+      "default": 3,
+      "min": 0.0,
+      "max": 10.0
+    },
+    "interestToleranceCents": {
+      "type": "long",
+      "default": 10000,
+      "min": 0.0,
+      "max": 1000000.0
+    },
+    "honorifics": {
+      "type": "string[]"
+    }
+  },
+  "DataExportSettings": {
+    "maxRangeDays": {
+      "type": "int",
+      "default": 366,
+      "min": 31.0,
+      "max": 3660.0
+    },
+    "maxRows": {
+      "type": "int",
+      "default": 50000,
+      "min": 1000.0,
+      "max": 500000.0
+    },
+    "csvPerHour": {
+      "type": "int",
+      "default": 20,
+      "min": 1.0,
+      "max": 1000.0
+    },
+    "maxRequestsPerDay": {
+      "type": "int",
+      "default": 1,
+      "min": 1.0,
+      "max": 10.0
+    },
+    "fileRetentionHours": {
+      "type": "int",
+      "default": 72,
+      "min": 1.0,
+      "max": 720.0
+    },
+    "maxArchiveMb": {
+      "type": "int",
+      "default": 25,
+      "min": 1.0,
+      "max": 200.0
+    },
+    "downloadLinkMinutes": {
+      "type": "int",
+      "default": 10,
+      "min": 1.0,
+      "max": 60.0
+    },
+    "requestHistoryDays": {
+      "type": "int",
+      "default": 365,
+      "min": 30.0,
+      "max": 3650.0
+    }
+  },
+  "KpiSettings": {
+    "minCellSize": {
+      "type": "int",
+      "default": 5,
+      "min": 2.0,
+      "max": 20.0
+    }
+  },
+  "OpsNotificationSettings": {
+    "enabled": {
+      "type": "bool",
+      "default": true
+    },
+    "disabledTypes": {
+      "type": "IReadOnlyList<string>"
+    },
+    "retentionDays": {
+      "type": "int",
+      "default": 30,
+      "min": 1.0,
+      "max": 365.0
+    }
+  },
+  "GoldSettings": {
+    "enabled": {
+      "type": "bool",
+      "default": true
+    },
+    "rows": {
+      "type": "IReadOnlyList<GoldRow>"
+    },
+    "rowWords": {
+      "type": "IReadOnlyList<string>"
+    },
+    "units": {
+      "type": "IReadOnlyList<GoldUnit>"
+    },
+    "minPriceCents": {
+      "type": "long",
+      "default": 50000000
+    },
+    "maxPriceCents": {
+      "type": "long",
+      "default": 500000000
+    },
+    "maxChangePercent": {
+      "type": "int",
+      "default": 10
+    },
+    "maxSpreadPercent": {
+      "type": "int",
+      "default": 10
+    }
+  },
+  "GoalMarketAlertSettings": {
+    "minChangePercent": {
+      "type": "int",
+      "default": 5
+    },
+    "minShiftDays": {
+      "type": "int",
+      "default": 30
+    },
+    "cooldownDays": {
+      "type": "int",
+      "default": 30
     }
   }
 }

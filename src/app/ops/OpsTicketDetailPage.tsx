@@ -5,7 +5,11 @@ import { ConfirmReasonDialog, LoadingRows, PageError, PageHeader } from '../Shar
 import { SETTABLE_STATUSES, STATUS_LABEL, dueText, fmtDateTime, httpStatus, patch, post, ticket, type Attachment, type CannedReply, type Message, type TicketDetail } from './opsApi';
 import { CategoryText, PriorityBadge, StatusBadge } from './OpsParts';
 import { CustomerDataPanel } from './CustomerDataPanel';
+import { GroupLookupPanel } from './GroupLookupPanel';
 import { TicketManagePanel } from './TicketManagePanel';
+
+/** Tự làm mới ngầm: khách nhắn thêm, đồng ý xem dữ liệu hay người khác đổi trạng thái thì trang cập nhật mà không phải tải lại. */
+const POLL_MS = 15_000;
 
 const KIND_LABEL: Record<string, string> = { Customer: 'Khách', Staff: 'Nhân viên', InternalNote: 'Ghi chú nội bộ' };
 
@@ -37,13 +41,22 @@ export function OpsTicketDetailPage({ me }: { me: OpsMe }) {
   const [detail, setDetail] = useState<TicketDetail | null>(null), [error, setError] = useState(''), [forbidden, setForbidden] = useState(false), [busy, setBusy] = useState(false);
   const [body, setBody] = useState(''), [internal, setInternal] = useState(false), [canned, setCanned] = useState<CannedReply[]>([]);
   const [panel,setPanel]=useState<'thread'|'customer'>('thread');
+  const [assist, setAssist] = useState<{ available: boolean; summary?: string | null; suggestedReply?: string | null; verified: boolean } | null>(null), [assisting, setAssisting] = useState(false);
   const [dialog, setDialog] = useState<'escalate' | 'lock' | null>(null), [status, setStatus] = useState('');
-  const load = useCallback(async () => {
+  const load = useCallback(async (silent = false) => {
     const generation=++requestGeneration.current;try {const next=await ticket(id);if(generation!==requestGeneration.current)return;setDetail(next);setError('');setForbidden(false); }
-    catch (e) {if(generation!==requestGeneration.current)return;if(httpStatus(e)===403){setForbidden(true);setDetail(null);}else setError(errorText(e));}
+    catch (e) {if(generation!==requestGeneration.current)return;if(httpStatus(e)===403){setForbidden(true);setDetail(null);}else if(!silent)setError(errorText(e));}   // làm mới ngầm lỗi mạng thì giữ nguyên dữ liệu đang hiện, không bật banner lỗi
   }, [id]);
   const cancelLoad=useCallback(()=>{requestGeneration.current++;},[]);
   useEffect(() => { queueMicrotask(()=>{setDetail(null);setBody('');setPanel('thread');void load();});return cancelLoad; }, [load,cancelLoad]);
+  // Không làm mới khi tab ẩn hoặc đang có thao tác (bấm gửi, đổi trạng thái) để không đè kết quả vừa trả về.
+  useEffect(() => {
+    if (busy) return;
+    const tick = () => { if (!document.hidden) void load(true); };
+    const timer = window.setInterval(tick, POLL_MS);
+    document.addEventListener('visibilitychange', tick);
+    return () => { window.clearInterval(timer); document.removeEventListener('visibilitychange', tick); };
+  }, [load, busy]);
   useEffect(() => { getAllPages<CannedReply>('/ops/canned-replies').then(setCanned).catch(() => setCanned([])); }, []);
 
   const can = (c: string) => me.capabilities.includes(c);
@@ -55,6 +68,8 @@ export function OpsTicketDetailPage({ me }: { me: OpsMe }) {
   }
   const claim = () => act(() => post<TicketDetail>(`/ops/tickets/${id}/claim`));
   const reply = (event: FormEvent) => { event.preventDefault(); if (body.trim()) void act(() => post<TicketDetail>(`/ops/tickets/${id}/messages`, { body: body.trim(), internal }), () => setBody('')); };
+  /** Gợi ý của AI: chỉ là nháp cho nhân sự, không đổi ca và không gửi gì cho khách; nhân sự sửa rồi tự bấm gửi. */
+  const askAssist = async () => { setAssisting(true); setError(''); try { const response = await post<{ available: boolean; summary?: string | null; suggestedReply?: string | null; verified: boolean }>(`/ops/tickets/${id}/assist`); setAssist(response); } catch (e) { setError(errorText(e)); } finally { setAssisting(false); } };
   const setTicketStatus = () => status && act(() => patch<TicketDetail>(`/ops/tickets/${id}/status`, { status }), () => setStatus(''));
 
   if (forbidden) return <><PageHeader title="Chi tiết ca" description=""/><div className="fm-card"><p>Bạn không xem được ca này: ca đã có người khác nhận, hoặc ca do chính bạn tạo.</p><Link to="/ops/tickets">← Về hàng đợi</Link></div></>;
@@ -74,12 +89,14 @@ export function OpsTicketDetailPage({ me }: { me: OpsMe }) {
           {canWork ? <form className="fm-form fm-form--stack" onSubmit={reply}>
             <h3>Trả lời</h3>
             {canned.filter(c => c.isActive).length > 0 && <label>Câu trả lời mẫu<select value="" onChange={e => { const c = canned.find(x => x.id === e.target.value); if (c) setBody(b => (b ? `${b}\n` : '') + c.body); }}><option value="">Chèn câu mẫu...</option>{canned.filter(c => c.isActive).map(c => <option key={c.id} value={c.id}>{c.title}</option>)}</select></label>}
+            <div><button type="button" className="btn" disabled={assisting || busy} onClick={() => void askAssist()}>{assisting ? 'Đang gợi ý…' : 'Gợi ý trả lời (AI)'}</button></div>
+            {assist && (assist.available ? <div className="fm-card" role="status"><strong>Tóm tắt</strong><p>{assist.summary || '—'}</p>{assist.suggestedReply ? <><strong>Nháp trả lời</strong><p style={{ whiteSpace: 'pre-wrap' }}>{assist.suggestedReply}</p><button type="button" className="btn btn--small" onClick={() => { setInternal(false); setBody(assist.suggestedReply!); }}>Dùng làm nội dung</button></> : <small>{assist.verified ? 'AI không có nháp cho ca này.' : 'Nháp bị bỏ vì chứa số tiền không có trong ca; hãy tự trả lời.'}</small>}<small> Chỉ là gợi ý: kiểm tra lại trước khi gửi.</small></div> : <small>Trợ lý AI đang không dùng được; ca vẫn xử lý bình thường.</small>)}
             <label>Nội dung<textarea rows={4} value={body} onChange={e => setBody(e.target.value)} maxLength={4000}/></label>
             <div className="fm-tabs composer-tabs"><button type="button" className={!internal?'active':''} onClick={()=>setInternal(false)}>Trả lời khách</button><button type="button" className={internal?'active internal':''} onClick={()=>setInternal(true)}>Ghi chú nội bộ</button></div><small>{internal?'Chỉ đội vận hành đọc được ghi chú này.':'Nội dung sẽ được gửi trực tiếp cho khách.'}</small>
             <div><button className="btn btn--primary" disabled={busy || !body.trim()}>{internal ? 'Lưu ghi chú' : 'Gửi cho khách'}</button></div>
           </form> : !closed && <p><button className="btn btn--primary" disabled={busy || Boolean(t.assigneeUserId)} onClick={() => void claim()}>Nhận ca để trả lời</button>{t.assigneeUserId && <small> Ca đang do {t.assigneeName ?? 'người khác'} phụ trách.</small>}</p>}
         </div>}
-        {panel==='customer'&&<CustomerDataPanel me={me} ticket={t} canAct={mine && !closed}/>}
+        {panel==='customer'&&<><CustomerDataPanel me={me} ticket={t} canAct={mine && !closed}/>{mine && !closed && <GroupLookupPanel ticketId={t.id}/>}</>}
       </div>
       <div className="ticket-context">
         <div className="fm-card">

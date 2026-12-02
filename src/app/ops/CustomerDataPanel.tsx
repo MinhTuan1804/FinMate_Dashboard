@@ -23,12 +23,14 @@ export function CustomerDataPanel({ me, ticket, canAct }: { me: OpsMe; ticket: T
   const [draft, setDraft] = useState({ amount: '', type: 'Debit', at: '', merchant: '', description: '' }), [draftId, setDraftId] = useState(newRequestId), [draftDone, setDraftDone] = useState('');
 
   const [now, setNow] = useState(0);   // mốc so hạn quyền; cập nhật mỗi lần tải để render không gọi Date.now()
-  const loadRequests = useCallback(async () => {
+  const loadRequests = useCallback(async (silent = false) => {
     if (!canAct) { setRequests([]);setAccounts(null);setBudgets(null);setTxs(null); return; }   // backend chỉ cho người đang phụ trách ca đọc yêu cầu (Manager/Admin cũng phải nhận ca trước)
-    try { setRequests(await list<AccessRequest[]>(`${base}/access-requests`)); setNow(Date.now()); } catch (e) { if(httpStatus(e)===403){setRequests([]);setAccounts(null);setBudgets(null);setTxs(null);}setError(errorText(e)); }
+    try { setRequests(await list<AccessRequest[]>(`${base}/access-requests`)); setNow(Date.now()); } catch (e) { if(httpStatus(e)===403){setRequests([]);setAccounts(null);setBudgets(null);setTxs(null);}if(!silent)setError(errorText(e)); }
   }, [base, canAct]);
   useEffect(() => { queueMicrotask(() => void loadRequests()); }, [loadRequests]);
   useEffect(()=>{const timer=setInterval(()=>setNow(Date.now()),15000);return()=>clearInterval(timer);},[]);
+  // Khách đồng ý / từ chối / thu hồi trên app thì danh sách quyền tự cập nhật, không phải bấm "Làm mới quyền".
+  useEffect(()=>{if(!canAct)return;const tick=()=>{if(!document.hidden)void loadRequests(true);};const timer=setInterval(tick,15000);document.addEventListener('visibilitychange',tick);return()=>{clearInterval(timer);document.removeEventListener('visibilitychange',tick);};},[canAct,loadRequests]);
 
   const granted = grantedScopes(requests, now);
   const grantedAccounts=granted.has('Accounts'),grantedTransactions=granted.has('Transactions'),grantedBudgets=granted.has('Budgets');

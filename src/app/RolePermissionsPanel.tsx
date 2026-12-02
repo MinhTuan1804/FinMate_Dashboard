@@ -23,6 +23,7 @@ const GROUPS: [string, string[]][] = [
   ['Cộng đồng', ['ModerateCommunity', 'MuteCommunityAuthors']],
   ['Kho tri thức & giả định', ['ManageAgentContent', 'ApproveAgentContent']],
   ['Gói đăng ký & pháp lý', ['ManageSubscriptionPlans', 'ManageLegalDocuments']],
+  ['Dữ liệu cá nhân', ['HandleDataRequests', 'ViewDataRequestCompliance']],
   ['Quản trị hệ thống', ['ManageSystem']],
 ];
 

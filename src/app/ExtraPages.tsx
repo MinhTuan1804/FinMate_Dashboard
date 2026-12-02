@@ -1,11 +1,10 @@
 import { LearningSummary, SuggestionsPanel } from './LearningSuggestions';
 import { displayValue } from '../shared/labels';
-import { lazy, useState, type FormEvent } from 'react';
+import { useState, type FormEvent } from 'react';
 import { api, errorText, type Profile } from '../shared/api';
 import { ROLES, type UserRole } from '../shared/models';
 import { ConfirmDialog, ConfirmReasonDialog, CursorPager, LoadingRows, PageError, PageHeader } from './Shared';
 import { SearchField } from './ui/ListControls';
-const PendingDataPage=lazy(()=>import('./modules/DevelopmentPages').then(m=>({default:m.PendingDataPage})));
 import { useUrlState } from './ui/useUrlState';
 import { useCursorList } from './ui/useServerList';
 import { CatalogPage } from './CorePages';
@@ -34,8 +33,8 @@ export function AiLearningPage(){
   const [tab,setTab]=useUrlState('tab','suggestions');
   return <><PageHeader title="Học AI" description="Người dùng sửa kết quả AI ở đâu, và biến các lần sửa đó thành luật để AI tự xếp đúng lần sau."/>
     <LearningSummary/>
-    <div className="fm-tabs">{[['suggestions','Gợi ý thêm vào từ điển'],['feedback','Phản hồi người dùng'],['bills','Mẫu hóa đơn']].map(([key,label])=><button key={key} aria-pressed={tab===key} className={tab===key?'active':''} onClick={()=>setTab(key)}>{label}</button>)}</div>
-    {tab==='suggestions'?<SuggestionsPanel/>:tab==='feedback'?<FeedbackPanel/>:<PendingDataPage kind="bills" embedded/>}
+    <div className="fm-tabs">{[['suggestions','Gợi ý thêm vào từ điển'],['feedback','Phản hồi người dùng']].map(([key,label])=><button key={key} aria-pressed={tab===key} className={tab===key?'active':''} onClick={()=>setTab(key)}>{label}</button>)}</div>
+    {tab==='feedback'?<FeedbackPanel/>:<SuggestionsPanel/>}
   </>;
 }
 

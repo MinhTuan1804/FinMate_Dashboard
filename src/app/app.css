@@ -150,7 +150,8 @@ small { color: var(--muted); font-size: 12px; }
 .fm-audit-filters__actions .btn { padding-inline: 10px; }
 .fm-card:has(> .fm-user-filters:first-child) > .fm-user-filters { padding: 12px 20px; margin-bottom: 0; }
 .fm-user-filters { display: grid; grid-template-columns: minmax(220px, 1.6fr) minmax(145px, 1fr) minmax(145px, 1fr) auto; align-items: end; gap: 12px; }
-.fm-card > .fm-user-filters { grid-template-columns: minmax(220px, 300px) minmax(145px, 190px) minmax(145px, 190px) auto; }
+/* auto-fit theo bề rộng vùng nội dung (không theo cửa sổ): sidebar mở làm vùng nội dung hẹp hơn nhiều so với viewport. */
+.fm-card > .fm-user-filters { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
 .fm-user-filters > label { min-width: 0; }
 .fm-user-filters > label > :is(input:not([type="checkbox"]), select) { width: 100%; }
 .fm-user-filters > .fm-user-filters__check { min-width: 0; min-height: 38px; padding: 0 4px; justify-self: start; }
