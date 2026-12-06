@@ -15,7 +15,7 @@ export const configLabels:Record<string,string>={
   historyRetentionDays:'Giữ lịch sử sức khỏe thiết bị (ngày)',historyDays:'Lịch sử tính nền (ngày)',minNotificationsForBaseline:'Thông báo tối thiểu để tính nền',minSilenceHours:'Khoảng im lặng tối thiểu (giờ)',silenceMultiplier:'Hệ số khoảng im lặng',staleReportHours:'Trạng thái thiết bị bị coi là cũ (giờ)',coverageInheritHours:'Kế thừa trạng thái gần nhất trong (giờ)',cooldownDays:'Giãn nhắc thiết bị (ngày)',maxRemindersPerEpisode:'Số lần nhắc tối đa mỗi đợt',maxDevicesPerUser:'Thiết bị tối đa mỗi người',formatDriftRatio:'Tỷ số tăng lỗi đọc định dạng',formatDriftMinSamples:'Số mẫu tối thiểu trong 24 giờ',formatDriftMinRatePercent:'Tỷ lệ lỗi tối thiểu (%)',formatDriftBaselineFloorPercent:'Sàn tỷ lệ lỗi nền (%)',formatDriftRecoveryRuns:'Số lượt tốt để tự phục hồi',formatFinancialShareDropRatio:'Tỷ số sụt tỷ trọng thông báo tài chính',
 };
 Object.assign(configLabels,advancedGroups,{
-  goalMarketAlerts:'Cảnh báo thị trường theo mục tiêu',dataExport:'Xuất dữ liệu cá nhân',
+  goalMarketAlerts:'Cảnh báo thị trường theo mục tiêu',dataExport:'Xuất dữ liệu cá nhân',notificationAutoCommit:'Tự xác nhận giao dịch từ thông báo (đủ thông tin, tin cậy ≥ 85%)',
   suggestWindowHours:'Cửa sổ gợi ý gắn khoản vay (giờ)',reminderDaysBefore:'Nhắc trước hạn (ngày)',overdueRepeatDays:'Nhắc lại khi quá hạn cách (ngày)',maxOverdueReminders:'Số lần nhắc khi quá hạn tối đa',interestToleranceCents:'Ngưỡng lãi bỏ qua (đồng)',honorifics:'Từ xưng hô nhận diện',
   maxRangeDays:'Khoảng ngày tối đa của CSV',maxRows:'Số dòng tối đa của CSV',csvPerHour:'Số CSV mỗi giờ',maxRequestsPerDay:'Số yêu cầu tải dữ liệu mỗi ngày',fileRetentionHours:'Giữ file (giờ)',maxArchiveMb:'Kích thước gói tối đa (MB)',downloadLinkMinutes:'Link tải sống (phút)',requestHistoryDays:'Giữ lịch sử yêu cầu (ngày)',
   minCellSize:'Ngưỡng che ô nhóm nhỏ',
@@ -28,7 +28,7 @@ Object.assign(configLabels,advancedGroups,{
   chatAi:'Trò chuyện với AI',voice:'Nhập bằng giọng nói',billScan:'Quét hóa đơn',notificationReading:'Đọc thông báo',marketAlerts:'Cảnh báo thị trường',subscriptions:'Gói đăng ký',groupFunds:'Quỹ nhóm',
   alertT1Percent:'Ngưỡng cảnh báo thứ nhất (%)',alertT2Percent:'Ngưỡng cảnh báo thứ hai (%)',intervalMinutes:'Chu kỳ đồng bộ (phút)',maxRetries:'Số lần thử lại tối đa',queueRetentionDays:'Giữ dữ liệu chờ (ngày)',
   primaryColor:'Màu chính',backgroundColor:'Màu nền',navBarColor:'Màu thanh điều hướng',fontFamily:'Phông chữ',availableFonts:'Danh sách font',textScale:'Tỷ lệ cỡ chữ',logoUrl:'Liên kết biểu trưng',
-  matchWindowMinutes:'Khoảng ghép giao dịch (phút)',pendingLifetimeHours:'Thời gian giữ giao dịch chờ (giờ)',maxAmount:'Số tiền tối đa',maxMessageLength:'Độ dài lời nhắn tối đa',defaultMessage:'Lời nhắn mặc định',
+  matchWindowMinutes:'Khoảng ghép giao dịch (phút)',maxAmount:'Số tiền tối đa',maxMessageLength:'Độ dài lời nhắn tối đa',defaultMessage:'Lời nhắn mặc định',
   deeplinkHost:'Địa chỉ mở ứng dụng ngân hàng',deeplinkReturnUrl:'Liên kết quay về FinMate',recommendationReuseMinutes:'Thời gian giữ gợi ý (phút)',supportMinSharePercent:'Tỷ lệ tối thiểu để gợi ý phương pháp bổ trợ (%)',
   maintenance:'Bảo trì',appVersion:'Phiên bản ứng dụng',features:'Tính năng',limits:'Ngưỡng cảnh báo',sync:'Đồng bộ',theme:'Giao diện ứng dụng',qrTransfer:'Chuyển khoản bằng mã QR',financeMethods:'Phương pháp tài chính',
 });

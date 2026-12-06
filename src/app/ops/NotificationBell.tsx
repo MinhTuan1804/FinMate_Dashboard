@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Bell, CheckCheck, Flag, HeartPulse, Image as ImageIcon, Inbox, ShieldCheck, Trash2, UserCheck, type LucideIcon } from 'lucide-react';
+import { Bell, CalendarClock, CheckCheck, CheckCircle2, CreditCard, Construction, Star, Clock, CornerUpLeft, FileCheck, FilePenLine, Flag, HeartPulse, Image as ImageIcon, Inbox, KeyRound, Lock, MessageSquare, RefreshCw, ShieldAlert, ShieldCheck, Trash2, UserCheck, UserCog, type LucideIcon } from 'lucide-react';
 import { api, errorText, getData, getEnvelope } from '../../shared/api';
 import { unpackPage } from '../../shared/listState';
 
@@ -18,6 +18,11 @@ const TYPE_ICON: Record<string, LucideIcon> = {
   ticket_new: Inbox, ticket_assigned: UserCheck, ticket_escalated: Inbox,
   approval_pending: ShieldCheck, approval_decided: ShieldCheck,
   incident_opened: HeartPulse, community_report: Flag, community_image_pending: ImageIcon, data_deletion_requested: Trash2,
+  ticket_customer_reply: MessageSquare, access_request_decided: KeyRound, ticket_overdue: Clock,
+  draft_pending_review: FilePenLine, draft_decided: FilePenLine, emergency_lock: Lock,
+  ticket_escalation_handled: CornerUpLeft, draft_stale: RefreshCw, legal_draft_ready: FileCheck,
+  staff_access_changed: UserCog, approval_problem: ShieldAlert, data_request_due: CalendarClock,
+  order_needs_review: CreditCard, incident_resolved: CheckCircle2, maintenance_on: Construction, low_rating: Star,
 };
 
 /** Mục liên quan -> trang trên web. Chỉ đường dẫn, không mang dữ liệu; trang đích tự kiểm quyền như bình thường. */
@@ -25,6 +30,14 @@ function notificationRoute(item: Pick<OpsNotification, 'relatedEntityType' | 're
   switch (item.relatedEntityType) {
     case 'SupportTicket': return item.relatedEntityId ? `/ops/tickets/${item.relatedEntityId}` : '/ops/tickets';
     case 'OpsApproval': return '/ops/approvals';
+    case 'ForecastConfigDraft': return '/ops/forecast-config';
+    case 'EconomicAssumption': return '/ops/assumptions';
+    case 'KnowledgeDocument': return '/ops/knowledge';
+    case 'LegalVersion': return '/ops/legal';
+    case 'DataSubjectRequest': return '/ops/data-requests';
+    case 'User': return '/audit-logs';
+    case 'SubscriptionOrder': return '/ops/subscriptions';
+    case 'SystemConfig': return '/settings/system';
     case 'OpsIncident': return '/ops/monitoring';
     case 'CommunityPost':
     case 'CommunityComment': return '/ops/community';

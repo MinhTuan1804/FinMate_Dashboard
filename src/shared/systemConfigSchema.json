@@ -74,6 +74,9 @@
     "dataExport": {
       "type": "bool",
       "default": true
+    },
+    "notificationAutoCommit": {
+      "type": "bool"
     }
   },
   "GroupSettings": {
@@ -478,12 +481,6 @@
       "default": 2,
       "min": 0.0,
       "max": 10.0
-    },
-    "pendingLifetimeHours": {
-      "type": "int",
-      "default": 24,
-      "min": 1.0,
-      "max": 168.0
     },
     "maxAmount": {
       "type": "long",

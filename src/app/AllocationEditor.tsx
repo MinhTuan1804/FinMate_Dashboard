@@ -21,7 +21,6 @@ const asGroups = (value: unknown): AllocationGroup[] =>
 function problemsOf(groups: AllocationGroup[], percentKeys: Set<string>): string[] {
   const problems: string[] = [];
   if (groups.length > MAX_GROUPS) problems.push(`Tối đa ${MAX_GROUPS} nhóm.`);
-  if (groups.filter(g => g.kind === 'spend' && !g.key).length > 1) problems.push('Chỉ được một nhóm chi "phần còn lại" (không gắn tham số %).');
   const seen = new Set<string>();
   groups.forEach((group, index) => {
     const at = `Nhóm ${index + 1}`;
@@ -55,7 +54,7 @@ export function AllocationEditor({ method, onClose, onSaved }: { method: Row; on
     // "Cho vay / Mượn" và "Thu nhập" không phải khoản chi.
     const stored = new Set(original.flatMap(g => g.categories));
     getAllPages<AdminCategory>('/admin/categories', { includeInactive: true })
-      .then(list => { if (live) setCategories(list.filter(c => c.slug !== 'loan' && c.slug !== 'income' && (c.isActive || stored.has(c.slug)))); })
+      .then(list => { if (live) setCategories(list.filter(c => c.slug !== 'loan' && c.slug !== 'income' && c.kind !== 'income' && !c.parentCategoryId && (c.isActive || stored.has(c.slug)))); })
       .catch(e => { if (live) setError(errorText(e)); });
     return () => { live = false; };
   }, [original]);
