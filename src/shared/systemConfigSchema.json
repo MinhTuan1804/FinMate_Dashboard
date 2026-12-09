@@ -59,9 +59,6 @@
     "marketAlerts": {
       "type": "bool"
     },
-    "community": {
-      "type": "bool"
-    },
     "subscriptions": {
       "type": "bool"
     },
@@ -1093,9 +1090,6 @@
     "marketData": {
       "type": "MarketDataSettings"
     },
-    "community": {
-      "type": "CommunitySettings"
-    },
     "categories": {
       "type": "CategorySettings"
     },
@@ -1152,106 +1146,6 @@
     "when": {
       "type": "string",
       "default": "always"
-    }
-  },
-  "CommunitySettings": {
-    "topics": {
-      "type": "IReadOnlyList<CommunityTopic>"
-    },
-    "regions": {
-      "type": "IReadOnlyList<CommunityProvince>"
-    },
-    "foodKeywords": {
-      "type": "IReadOnlyList<string>"
-    },
-    "foodExcludes": {
-      "type": "IReadOnlyList<string>"
-    },
-    "bannedWords": {
-      "type": "IReadOnlyList<string>"
-    },
-    "maxPostsPerDay": {
-      "type": "int",
-      "min": 1,
-      "max": 100
-    },
-    "maxCommentsPerDay": {
-      "type": "int",
-      "min": 1,
-      "max": 500
-    },
-    "maxImagesPerDay": {
-      "type": "int",
-      "min": 1,
-      "max": 100
-    },
-    "maxPendingImages": {
-      "type": "int",
-      "min": 1,
-      "max": 100000
-    },
-    "maxVotesPerHour": {
-      "type": "int",
-      "min": 1,
-      "max": 1000
-    },
-    "maxReportsPerDay": {
-      "type": "int",
-      "min": 1,
-      "max": 500
-    },
-    "autoHideReportCount": {
-      "type": "int",
-      "min": 2,
-      "max": 100
-    },
-    "promptMaxAmountCents": {
-      "type": "long",
-      "min": 1,
-      "max": 100000000
-    },
-    "promptPerPlaceCooldownDays": {
-      "type": "int",
-      "min": 1,
-      "max": 365
-    },
-    "verifiedLookbackDays": {
-      "type": "int",
-      "min": 1,
-      "max": 365
-    }
-  },
-  "CommunityTopic": {
-    "code": {
-      "type": "string"
-    },
-    "name": {
-      "type": "string"
-    },
-    "requiresPlace": {
-      "type": "bool"
-    },
-    "tags": {
-      "type": "IReadOnlyList<string>"
-    }
-  },
-  "CommunityArea": {
-    "code": {
-      "type": "string"
-    },
-    "name": {
-      "type": "string"
-    }
-  },
-  "CommunityProvince": {
-    "code": {
-      "type": "string"
-    },
-    "name": {
-      "type": "string"
-    },
-    "areas": {
-      "type": "IReadOnlyList<CommunityArea>"
     }
   },
   "ErrorHint": {

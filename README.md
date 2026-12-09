@@ -65,7 +65,7 @@ Remove-Item Env:FINMATE_ADMIN_EMAIL,Env:FINMATE_ADMIN_PASSWORD
 
 ## Phạm vi FE hoàn thiện ngày 19/11/2026
 
-Đã bổ sung Kho tri thức, Giả định kinh tế, Chất lượng dự báo, Thị trường, Kiểm duyệt cộng đồng, Pháp lý, Gói & đơn đăng ký; cấu hình đủ 24 nhóm/10 cờ; diagnostics provider/error; Home theo việc cần xử lý. Xem [ma trận tính năng và mức kiểm chứng](docs/dashboard-feature-matrix.md). Các màn mới dùng API hiện hành và lazy-load theo route.
+Đã bổ sung Kho tri thức, Giả định kinh tế, Chất lượng dự báo, Thị trường, Pháp lý, Gói & đơn đăng ký; cấu hình đủ 24 nhóm/10 cờ; diagnostics provider/error; Home theo việc cần xử lý. Xem [ma trận tính năng và mức kiểm chứng](docs/dashboard-feature-matrix.md). Các màn mới dùng API hiện hành và lazy-load theo route.
 
 Query dùng TanStack Query có sẵn, hủy request cũ và retry có giới hạn; logout xóa cache và token. Menu/route/action theo quyền hiệu lực `/ops/me`, có nút tải lại quyền. Form và dialog giữ draft khi lỗi, cảnh báo rời trang bằng sidebar hoặc browser Back. Bộ lọc/pagination giữ trên URL, ngày hiển thị Việt Nam.
 
