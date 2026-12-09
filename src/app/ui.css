@@ -90,4 +90,6 @@ button.fm-stat{text-align:left;background:var(--surface);border:1px solid var(--
 @media(max-width:1100px){.home-actions{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.module-detail{padding:18px 16px}.module-facts,.config-fields{grid-template-columns:minmax(0,1fr)}.home-actions{grid-template-columns:minmax(0,1fr)}.module-field--wide,.config-field--wide{grid-column:auto}.fm-toolbar>.fm-actions{flex-wrap:wrap}.advanced-config>.fm-toolbar{flex-direction:column;align-items:stretch}}
 @media(pointer:coarse){.btn,.fm-tabs button,.fm-tabs a,.topbar__icon-btn{min-height:44px}.row-menu-trigger{min-width:44px}input:not([type="checkbox"]):not([type="color"]),select{min-height:44px}}
+/* Màn hẹp: cột thao tác dính phải che mất cột dữ liệu, nên để cuộn cùng bảng. */
+@media(max-width:600px){.fm-table tbody td.fm-actions{position:static;box-shadow:none}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}

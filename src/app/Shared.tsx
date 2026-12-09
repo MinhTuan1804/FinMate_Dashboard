@@ -3,8 +3,8 @@ import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } fr
 import { useLocation } from 'react-router-dom';
 import { CheckCircle2, Inbox, X } from 'lucide-react';
 
-export function PageHeader({title,description,action}:{title:string;description:string;action?:ReactNode}) {
-  const location=useLocation();return <div className="fm-page-head"><div className="fm-page-intro"><div className="fm-eyebrow"><span aria-hidden="true"/>{location.pathname.startsWith('/ops')?'Không gian vận hành':'Không gian quản trị'}</div><h1>{title}</h1><p>{description}</p></div>{action&&<div className="fm-page-actions">{action}</div>}</div>;
+export function PageHeader({title,description,action,eyebrow}:{title:string;description:string;action?:ReactNode;eyebrow?:string}) {
+  const location=useLocation();return <div className="fm-page-head"><div className="fm-page-intro"><div className="fm-eyebrow"><span aria-hidden="true"/>{eyebrow??(location.pathname.startsWith('/ops')?'Không gian vận hành':'Không gian quản trị')}</div><h1>{title}</h1><p>{description}</p></div>{action&&<div className="fm-page-actions">{action}</div>}</div>;
 }
 export function PageError({message,retry}:{message:string;retry?:()=>void}) {
   const target=useRef<HTMLDivElement>(null);

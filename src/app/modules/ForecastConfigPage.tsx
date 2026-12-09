@@ -10,7 +10,7 @@ import { Details, EditDialog, Facts, FilterSelect, ModuleTabs, Refresh, RejectDi
 import { useActions, useModuleTab } from './useModuleActions';
 
 const BASE = '/ops/forecast-config';
-type Meta = { path: string; type: string; default: unknown; min?: number | null; max?: number | null; notAbove?: string | null; below?: string | null; maxItems?: number | null; description: string };
+type Meta = { path: string; type: string; default: unknown; min?: number | null; max?: number | null; notAbove?: string | null; below?: string | null; maxItems?: number | null; description: string; options?: string[] | null };
 type Change = { path: string; before: unknown; after: unknown };
 type Conflict = { path: string; baseValue: unknown; activeValue: unknown; draftValue: unknown };
 type Draft = {
@@ -67,13 +67,14 @@ export function ForecastConfigPage({ me }: { me: OpsMe }) {
   const post = (path: string, success: string, body?: unknown) => actions.execute(() => api.post(`${BASE}/drafts/${selectedId}/${path}`, body), success);
 
   function formFields(): Field[] {
-    const numeric = (m: Meta): Field => ({ key: m.path, label: m.path, type: 'number', required: true, min: m.min ?? undefined, max: m.max ?? undefined, step: 1, hint: [m.description, rangeText(m)].filter(Boolean).join(' · ') });
-    const holidays = (m: Meta): Field => ({ key: m.path, label: m.path, type: 'textarea', hint: `${m.description} Nhập mảng JSON.` });
-    return [...fields.map(m => m.type === 'integer' ? numeric(m) : holidays(m)), { key: '__reason', label: 'Lý do thay đổi', type: 'textarea', required: true, maxLength: 1000, hint: 'Người duyệt đọc lý do này.' }];
+    const numeric = (m: Meta): Field => ({ key: m.path, label: m.description || m.path, type: 'number', required: true, min: m.min ?? undefined, max: m.max ?? undefined, step: 1, hint: [m.path, rangeText(m)].filter(Boolean).join(' · ') });
+    const holidays = (m: Meta): Field => ({ key: m.path, label: m.description || m.path, type: 'textarea', hint: `${m.path} · Nhập mảng JSON.` });
+    const choice = (m: Meta): Field => ({ key: m.path, label: m.description || m.path, type: 'select', required: true, options: (m.options ?? []).map(o => [o, o]), hint: m.path });
+    return [...fields.map(m => m.type === 'integer' ? numeric(m) : m.type === 'choice' ? choice(m) : holidays(m)),{ key: '__reason', label: 'Lý do thay đổi', type: 'textarea', required: true, maxLength: 1000, hint: 'Người duyệt đọc lý do này.' }];
   }
   function initialValues(source: Record<string, unknown> | undefined, reason: string) {
     const values: Record<string, unknown> = { __reason: reason };
-    fields.forEach(m => { const v = valueAt(source, m.path); values[m.path] = m.type === 'integer' ? v : JSON.stringify(v ?? []); });
+    fields.forEach(m => { const v = valueAt(source, m.path); values[m.path] = m.type === 'holidays' ? JSON.stringify(v ?? []) : v; });
     return values;
   }
   /** Chỉ gửi trường KHÁC bản đang chạy (không gửi cả 45 tham số). */
@@ -81,13 +82,13 @@ export function ForecastConfigPage({ me }: { me: OpsMe }) {
     const entries: [string, unknown][] = [];
     for (const m of fields) {
       const active = valueAt(current.data?.sections, m.path);
-      const next = m.type === 'integer' ? Number(values[m.path]) : JSON.parse(String(values[m.path] || '[]'));
+      const next = m.type === 'integer' ? Number(values[m.path]) : m.type === 'holidays' ? JSON.parse(String(values[m.path] || '[]')) : values[m.path];
       if (JSON.stringify(next) !== JSON.stringify(active)) entries.push([m.path, next]);
     }
     return toPatch(entries);
   }
   function validateForm(values: Record<string, unknown>): string {
-    try { fields.filter(m => m.type !== 'integer').forEach(m => { if (!Array.isArray(JSON.parse(String(values[m.path] || '[]')))) throw new Error(); }); }
+    try { fields.filter(m => m.type === 'holidays').forEach(m => { if (!Array.isArray(JSON.parse(String(values[m.path] || '[]')))) throw new Error(); }); }
     catch { return 'Danh sách ngày lễ phải là mảng JSON hợp lệ.'; }
     if (!Object.keys(changesOf(values)).length) return 'Chưa đổi tham số nào so với bản đang chạy.';
     return '';

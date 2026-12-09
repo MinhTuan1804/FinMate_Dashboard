@@ -1,5 +1,6 @@
 import { useUrlState } from './ui/useUrlState';
 import { fmtDate } from '../shared/format';
+import { displayValue } from '../shared/labels';
 import { EmptyState, LoadingRows, PageError } from './Shared';
 import { OffsetPager, SearchField } from './ui/ListControls';
 import { useServerList } from './ui/useServerList';
@@ -30,8 +31,8 @@ export function FeedbackPanel() {
         {list.rows.map(row => <tr key={row.id}>
           <td>{row.package_name}</td>
           <td>{label(FEEDBACK_TYPE, row.feedback_type)}</td>
-          <td>{row.predicted_category ?? '—'}</td>
-          <td>{row.corrected_category ?? '—'}</td>
+          <td>{row.predicted_category ? displayValue(row.predicted_category) : '—'}</td>
+          <td>{row.corrected_category ? displayValue(row.corrected_category) : '—'}</td>
           <td>{row.processed ? 'Đã dùng' : 'Chưa'}</td>
           <td>{fmtDate(row.created_at)}</td>
         </tr>)}</tbody></table></div>

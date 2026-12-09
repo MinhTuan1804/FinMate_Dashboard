@@ -1,7 +1,8 @@
 import { useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { errorText, type OpsMe } from '../../shared/api';
-import { PageError, PageHeader } from '../Shared';
+import { displayValue } from '../../shared/labels';
+import { CursorPager, PageError, PageHeader } from '../Shared';
 import { SearchField } from '../ui/ListControls';
 import { useResource } from '../ui/useResource';
 import { useServerList } from '../ui/useServerList';
@@ -28,6 +29,7 @@ export function OpsDataRequestsPage({ me }: { me: OpsMe }) {
   const [status, setStatus] = useUrlState('status', 'open'), [type, setType] = useUrlState('type'), [assignee, setAssignee] = useUrlState('assignee'), [due, setDue] = useUrlState('due');
   const [cursor, setCursor] = useUrlState('cursor', '', []), [selected, setSelected] = useUrlState('id', '', []);
   const [creating, setCreating] = useState(false);
+  const [stack, setStack] = useState<string[]>([]);   // cursor của các trang trước, để quay lại được
   const page = useResource<DataRequestPage>(BASE, { status, type: type || undefined, assignee: assignee || undefined, due: due || undefined, cursor: cursor || undefined, limit: 20 });
   const action = useActions(BASE);
 
@@ -52,10 +54,9 @@ export function OpsDataRequestsPage({ me }: { me: OpsMe }) {
           { key: 'assignee', label: 'Phụ trách', render: r => r.assignee ? r.assignee.displayName ?? 'Nhân viên' : 'Chưa ai nhận' },
         ]}
         actions={r => <button className="btn btn--small" onClick={() => setSelected(r.id)}>Xem</button>} />
-      <div className="fm-actions">
-        {cursor && <button className="btn" onClick={() => setCursor('')}>Về trang đầu</button>}
-        {page.data?.nextCursor && <button className="btn" onClick={() => setCursor(page.data!.nextCursor!)}>Trang sau</button>}
-      </div>
+      <CursorPager back={Boolean(cursor)} next={Boolean(page.data?.nextCursor)}
+        onBack={() => { setCursor(stack.at(-1) ?? ''); setStack(stack.slice(0, -1)); }}
+        onNext={() => { setStack(cursor ? [...stack, cursor] : ['']); setCursor(page.data!.nextCursor!); }} />
     </div>
     {selected && <DetailDialog key={selected} id={selected} me={me} action={action} onClose={() => setSelected('')} />}
     {creating && <CreateDialog onClose={() => setCreating(false)} onCreated={async id => { await action.refresh(); setCreating(false); setSelected(id); }} />}
@@ -121,7 +122,7 @@ function AssignDialog({ onClose, onAssign }: { onClose: () => void; onAssign: (u
   return <Details title="Phân công yêu cầu" onClose={onClose} actions={<button className="btn btn--primary" disabled={busy || !userId} onClick={() => void assign()}>{busy ? 'Đang phân công…' : 'Phân công'}</button>}>
     <PageError message={error || people.error} />
     <SearchField label="Tìm người nhận" value={people.search} onChange={people.setSearch} placeholder="Tên hoặc email" />
-    <label>Phân công cho<select value={userId} onChange={e => setUserId(e.target.value)}><option value="">{people.loading ? 'Đang tìm…' : people.rows.length ? 'Chọn người…' : 'Không có ai khớp'}</option>{people.rows.map(p => <option key={p.id} value={p.id}>{p.displayName} · {p.role}</option>)}</select></label>
+    <label>Phân công cho<select value={userId} onChange={e => setUserId(e.target.value)}><option value="">{people.loading ? 'Đang tìm…' : people.rows.length ? 'Chọn người…' : 'Không có ai khớp'}</option>{people.rows.map(p => <option key={p.id} value={p.id}>{p.displayName} · {displayValue(p.role)}</option>)}</select></label>
   </Details>;
 }
 

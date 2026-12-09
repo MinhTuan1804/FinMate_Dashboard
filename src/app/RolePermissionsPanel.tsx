@@ -19,7 +19,8 @@ const sameSet = (a: Set<string>, b: string[]) => a.size === b.length && b.every(
 const GROUPS: [string, string[]][] = [
   ['Hỗ trợ khách hàng', ['HandleTickets', 'AccessCustomerData', 'CreateDraftTransactions', 'EmergencyLock', 'ManageTickets', 'ManageCannedReplies']],
   ['Đề xuất & phê duyệt', ['ProposeApprovals', 'DecideApprovals']],
-  ['Giám sát & thống kê', ['ViewDashboard', 'ViewOpsAudit', 'ViewAiStats', 'ViewMonitoring', 'ManageIncidents']],
+  ['Giám sát & thống kê', ['ViewDashboard', 'ViewOpsAudit', 'ViewAiStats', 'ViewMonitoring', 'ManageIncidents', 'ViewProductKpi']],
+  ['Danh mục & tham số dự báo', ['MaintainCatalog', 'DraftForecastConfig', 'ApproveForecastConfig']],
   ['Cộng đồng', ['ModerateCommunity', 'MuteCommunityAuthors']],
   ['Kho tri thức & giả định', ['ManageAgentContent', 'ApproveAgentContent']],
   ['Gói đăng ký & pháp lý', ['ManageSubscriptionPlans', 'ManageLegalDocuments']],

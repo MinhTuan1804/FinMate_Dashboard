@@ -1,4 +1,4 @@
-import { isAdminRole } from '../../shared/permissions';
+import { hasAny, isAdminRole } from '../../shared/permissions';
 import { Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { Activity, ArrowRight, Bot, BrainCircuit, ChevronRight, ClipboardCheck, Database, HeartPulse, Inbox, Landmark, LayoutDashboard, LogOut, Menu, MessageSquareText, Moon, PanelLeftClose, Search, Settings2, Shield, Sun, Tags, Target, UserCog, Users, Wallet, X, type LucideIcon } from 'lucide-react';
@@ -14,7 +14,7 @@ const adminGroups:NavGroup[]=[
   {title:'Danh mục tài chính',links:[['/categories','Danh mục',Tags],['/providers','Ngân hàng & ví',Wallet],['/finance-methods','Phương pháp tài chính',Database],['/goal-templates','Mẫu mục tiêu',Target],['/survey','Khảo sát',ClipboardCheck],['/markets','Dữ liệu thị trường',Activity]]},
   {title:'Cấu hình',links:[['/settings/system','Hệ thống',Settings2],['/settings/ai','Trí tuệ nhân tạo',Bot],['/settings/economic','Số liệu kinh tế',Landmark],['/ai-learning','Học AI',BrainCircuit],['/ai-usage','Token & chi phí AI',Activity]]},
 ];
-const opsLinks:[string,string,LucideIcon,string][]=[['/ops/dashboard','Tổng quan',LayoutDashboard,'ViewDashboard'],['/ops/tickets','Hàng đợi ca hỗ trợ',Inbox,'HandleTickets'],['/ops/data-requests','Yêu cầu dữ liệu cá nhân',Shield,'HandleDataRequests'],['/ops/approvals','Đề xuất & duyệt',ClipboardCheck,'ProposeApprovals'],['/ops/monitoring','Giám sát hệ thống',HeartPulse,'ViewMonitoring'],['/ops/canned-replies','Câu trả lời mẫu',MessageSquareText,'ManageCannedReplies'],['/ops/audit','Nhật ký vận hành',Activity,'ViewOpsAudit'],['/ops/ai-stats','Thống kê AI',BrainCircuit,'ViewAiStats']];
+const opsLinks:[string,string,LucideIcon,string][]=[['/ops/dashboard','Tổng quan',LayoutDashboard,'ViewDashboard'],['/ops/tickets','Hàng đợi ca hỗ trợ',Inbox,'HandleTickets'],['/ops/data-requests','Yêu cầu dữ liệu cá nhân',Shield,'HandleDataRequests'],['/ops/approvals','Đề xuất & duyệt',ClipboardCheck,'ProposeApprovals|DecideApprovals'],['/ops/monitoring','Giám sát hệ thống',HeartPulse,'ViewMonitoring'],['/ops/canned-replies','Câu trả lời mẫu',MessageSquareText,'ManageCannedReplies'],['/ops/audit','Nhật ký vận hành',Activity,'ViewOpsAudit'],['/ops/ai-stats','Thống kê AI',BrainCircuit,'ViewAiStats']];
 const contentLinks:[string,string,LucideIcon,string][]=[['/ops/knowledge','Kho tri thức',Database,'ManageAgentContent'],['/ops/assumptions','Giả định kinh tế',Activity,'ManageAgentContent'],['/ops/forecast','Chất lượng dự báo',BrainCircuit,'forecast'],['/ops/forecast-config','Tham số dự báo',Settings2,'forecast-config'],['/ops/catalog','Danh mục & luật phân loại',Tags,'MaintainCatalog'],['/ops/kpi','Tổng quan KPI',Activity,'ViewProductKpi'],['/ops/community','Kiểm duyệt cộng đồng',Users,'ModerateCommunity'],['/ops/legal','Điều khoản & quyền riêng tư',Shield,'ManageLegalDocuments'],['/ops/subscriptions','Gói & đơn đăng ký',Wallet,'ManageSubscriptionPlans']];
 const subLabels:Record<string,string>={system:'Hệ thống',ai:'Trí tuệ nhân tạo',dictionary:'Từ điển',rules:'Luật',knowledge:'Kiến thức'};
 
@@ -28,8 +28,8 @@ export function AppShell({profile,caps,onLogout}:{profile:Profile;caps:string[];
   const contentRef=useRef<HTMLDivElement>(null);
   const [narrow,setNarrow]=useState(()=>window.matchMedia('(max-width:900px)').matches);
   const inOps=profile.role!=='Admin'||location.pathname.startsWith('/ops/');
-  const ops:NavGroup[]=[{title:'Vận hành khách hàng',links:opsLinks.filter(link=>caps.includes(link[3])&&!(isAdminRole(profile.role)&&link[0]==='/ops/ai-stats')).map(([to,label,icon])=>[to,label,icon])}];
-  const content:NavGroup={title:'Nội dung & dịch vụ',links:contentLinks.filter(([to,,,cap])=>!(isAdminRole(profile.role)&&(to==='/ops/catalog'||to==='/ops/kpi'))&&cap===''||(cap==='forecast'?(caps.includes('ViewMonitoring')||caps.includes('HandleTickets')):cap==='forecast-config'?(caps.includes('DraftForecastConfig')||caps.includes('ApproveForecastConfig')):caps.includes(cap))).map(([to,label,icon])=>[to,label,icon])};
+  const ops:NavGroup[]=[{title:'Vận hành khách hàng',links:opsLinks.filter(link=>hasAny(caps,link[3].split('|'))&&!(isAdminRole(profile.role)&&link[0]==='/ops/ai-stats')).map(([to,label,icon])=>[to,label,icon])}];
+  const content:NavGroup={title:'Nội dung & dịch vụ',links:contentLinks.filter(([to,,,cap])=>!(isAdminRole(profile.role)&&(to==='/ops/catalog'||to==='/ops/kpi'))&&(cap==='forecast'?(caps.includes('ViewMonitoring')||caps.includes('HandleTickets')):cap==='forecast-config'?(caps.includes('DraftForecastConfig')||caps.includes('ApproveForecastConfig')):caps.includes(cap))).map(([to,label,icon])=>[to,label,icon])};
   const visibleOps=ops.filter(group=>group.links.length>0);
   const menu=isAdminRole(profile.role)?[...adminGroups.slice(0,3),...visibleOps,content,...adminGroups.slice(3)]:[...visibleOps,content];
   const allLinks=menu.flatMap(group=>group.links);

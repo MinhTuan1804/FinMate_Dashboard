@@ -1,4 +1,5 @@
 import { ConfirmDialog, PageError } from '../Shared';
+import { displayValue } from '../../shared/labels';
 import { useState } from 'react';
 import { SearchField } from '../ui/ListControls';
 import { useServerList } from '../ui/useServerList';
@@ -23,7 +24,7 @@ export function TicketManagePanel({ ticket, busy, act, reload }: { ticket: Ticke
     {note && <p className="fm-success">{note}</p>}
     <div className="fm-form fm-form--stack">
       <SearchField label="Tìm người nhận" value={people.search} onChange={people.setSearch} placeholder="Tên hoặc email"/>
-      <label>Phân công cho<select value={assignee} onChange={e => setAssignee(e.target.value)}><option value="">{people.loading ? 'Đang tìm...' : people.rows.length ? 'Chọn người...' : 'Không có ai khớp'}</option>{people.rows.map(p => <option key={p.id} value={p.id}>{p.displayName} · {p.role}</option>)}</select></label>
+      <label>Phân công cho<select value={assignee} onChange={e => setAssignee(e.target.value)}><option value="">{people.loading ? 'Đang tìm...' : people.rows.length ? 'Chọn người...' : 'Không có ai khớp'}</option>{people.rows.map(p => <option key={p.id} value={p.id}>{p.displayName} · {displayValue(p.role)}</option>)}</select></label>
       <div><button className="btn" disabled={busy || closed || !target || target === ticket.assigneeUserId} onClick={() => void act(() => patch<TicketDetail>(`${base}/assignee`, { assigneeUserId: target }), () => setAssignee(''))}>Phân công</button></div>
       <label>Đổi mức ưu tiên<select value={priority} onChange={e => setPriority(e.target.value)}><option value="">Chọn...</option>{PRIORITIES.filter(p => p !== ticket.priority).map(p => <option key={p}>{p}</option>)}</select></label>
       <div><button className="btn" disabled={busy || closed || !priority} onClick={() => void act(() => patch<TicketDetail>(`${base}/priority`, { priority }), () => setPriority(''))}>Đổi ưu tiên</button></div>

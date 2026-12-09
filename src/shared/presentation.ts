@@ -4,6 +4,7 @@ export const serviceLabels: Record<string, string> = {
   ocr_service: 'Đọc hóa đơn', stt_service: 'Nhận dạng giọng nói', redis: 'Bộ nhớ tạm',
   brevo: 'Gửi email', fcm: 'Thông báo đẩy', gemini: 'Gemini', gemini_backup: 'Gemini dự phòng',
   google_vision: 'Đọc ảnh Google Vision', market_data: 'Dữ liệu thị trường', sepay: 'Thanh toán SePay',
+  data_requests: 'Yêu cầu dữ liệu cá nhân',
 };
 export const serviceLabel = (value: string) => serviceLabels[value] || value;
 

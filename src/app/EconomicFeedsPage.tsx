@@ -91,7 +91,7 @@ export function EconomicFeedsPage() {
         <button className="btn" disabled={dirty || running} onClick={() => void runNow()} title={dirty ? 'Lưu cấu hình trước: nút này chạy theo cấu hình đã lưu' : undefined}>{running ? 'Đang đọc...' : 'Chạy ngay'}</button>
         {dirty && <span className="fm-hint">Có thay đổi chưa lưu.</span>}
       </div>
-      {outcome && <p className="fm-hint" role="status"><span className={`fm-badge ${outcome === 'AutoApproved' || outcome === 'AlreadyCurrent' ? 'good' : ''}`}>{outcome}</span> {OUTCOME_TEXT[outcome] ?? ''}</p>}
+      {outcome && <p className="fm-hint" role="status"><span className={`fm-badge ${outcome === 'AutoApproved' || outcome === 'AlreadyCurrent' ? 'good' : ''}`}>{outcome === 'AutoApproved' || outcome === 'AlreadyCurrent' ? 'Xong' : 'Cần xem'}</span> {OUTCOME_TEXT[outcome] ?? outcome}</p>}
     </div>
 
     <p className="fm-hint">Số liệu lấy về thành giả định kinh tế chờ duyệt. Xem và duyệt ở <NavLink to="/ops/assumptions">Giả định kinh tế</NavLink>.</p>

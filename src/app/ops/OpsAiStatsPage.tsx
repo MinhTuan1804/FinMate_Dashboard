@@ -2,6 +2,7 @@ import { Distribution } from '../ui/Distribution';
 import { useCallback, useEffect, useState } from 'react';
 import { errorText } from '../../shared/api';
 import type { AiStats } from '../../shared/models';
+import { calendarRange } from '../../shared/dateRange';
 import { LoadingRows, PageError, PageHeader } from '../Shared';
 import { list } from './opsApi';
 import { Stat } from './OpsParts';
@@ -10,7 +11,7 @@ import { Stat } from './OpsParts';
 export function OpsAiStatsPage() {
   const [days, setDays] = useState('7'), [stats, setStats] = useState<AiStats | null>(null), [error, setError] = useState('');
   const load = useCallback(async () => {
-    try { const now = Date.now(); setStats(await list<AiStats>('/ops/ai-stats', { from: new Date(now - Number(days) * 86400000).toISOString(), to: new Date(now).toISOString() })); setError(''); }
+    try { const { from, to } = calendarRange(days, '', ''); setStats(await list<AiStats>('/ops/ai-stats', { from, to })); setError(''); }   // cùng cách tính ngày với Dashboard Admin
     catch (e) { setError(errorText(e)); }
   }, [days]);
   useEffect(() => { queueMicrotask(() => void load()); }, [load]);

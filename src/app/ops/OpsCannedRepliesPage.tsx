@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useRef, useState, type FormEvent } from 'react';
 import { errorText } from '../../shared/api';
 import { EmptyState, LoadingRows, PageError, PageHeader } from '../Shared';
 import { OffsetPager, SearchField } from '../ui/ListControls';
@@ -23,14 +23,16 @@ export function OpsCannedRepliesPage() {
     setBusy(true);
     try { await patch(`/ops/canned-replies/${r.id}`, { isActive: !r.isActive }); list.reload(); } catch (e) { setError(errorText(e)); } finally { setBusy(false); }
   }
-  const edit = (r: CannedReply) => { setEditing(r.id); setForm({ title: r.title, body: r.body }); };
+  const titleInput = useRef<HTMLInputElement>(null);
+  // Form nằm đầu trang: focus (trình duyệt tự cuộn tới) sau khi khung đã mở.
+  const edit = (r: CannedReply) => { setEditing(r.id); setForm({ title: r.title, body: r.body }); setTimeout(() => titleInput.current?.focus()); };
 
   return <>
     <PageHeader title="Câu trả lời mẫu" description="Nhân viên chèn các câu này vào khung trả lời ca hỗ trợ. Câu đã tắt không còn hiện cho nhân viên."/>
     <PageError message={error || list.error} retry={list.reload}/>
     <details className="fm-card fm-disclosure" open={editing?true:undefined}><summary>Thêm hoặc sửa câu trả lời mẫu</summary><form className="fm-card fm-form fm-form--stack" onSubmit={save}>
       <h2>{editing ? 'Sửa câu trả lời mẫu' : 'Thêm câu trả lời mẫu'}</h2>
-      <label>Tiêu đề<input value={form.title} onChange={e => setForm({ ...form, title: e.target.value })} required maxLength={120}/></label>
+      <label>Tiêu đề<input ref={titleInput} value={form.title} onChange={e => setForm({ ...form, title: e.target.value })} required maxLength={120}/></label>
       <label>Nội dung<textarea rows={4} value={form.body} onChange={e => setForm({ ...form, body: e.target.value })} required maxLength={2000}/></label>
       <div><button className="btn btn--primary" disabled={busy || !form.title.trim() || !form.body.trim()}>{editing ? 'Lưu thay đổi' : 'Thêm'}</button>{editing && <> <button type="button" className="btn" onClick={() => { setEditing(null); setForm({ title: '', body: '' }); }}>Hủy sửa</button></>}</div>
     </form></details>

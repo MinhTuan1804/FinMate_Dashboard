@@ -1,10 +1,11 @@
 // Kiểu và hàm gọi API /api/v1/ops/*. Khớp DTO backend (FinMate.Application.Support / Ops / Monitoring); enum đi dưới dạng chuỗi.
 import axios from 'axios';
 import { api, getData, getEnvelope } from '../../shared/api';
+import { fmtDate } from '../../shared/format';
 
 export const STATUSES = ['New', 'InProgress', 'WaitingCustomer', 'Escalated', 'Resolved', 'Closed'] as const;
 export const PRIORITIES = ['P1', 'P2', 'P3'] as const;
-export const CATEGORIES = ['Security', 'Account', 'Transaction', 'Receipt', 'Notification', 'Group', 'Question'] as const;
+export const CATEGORIES = ['Security', 'Account', 'Transaction', 'Receipt', 'Notification', 'Group', 'Question', 'PersonalDataRequest'] as const;
 export const SETTABLE_STATUSES = ['InProgress', 'WaitingCustomer', 'Resolved', 'Closed'] as const;
 export const SCOPES = ['Accounts', 'Transactions', 'Budgets', 'Draft'] as const;
 export const APPROVAL_TYPES = ['UnlockUser', 'CancelDeletion', 'TransferGroupOwner'] as const;
@@ -12,7 +13,7 @@ export type Scope = (typeof SCOPES)[number];
 export type ApprovalType = (typeof APPROVAL_TYPES)[number];
 
 export const STATUS_LABEL: Record<string, string> = { New: 'Mới', InProgress: 'Đang xử lý', WaitingCustomer: 'Chờ khách', Escalated: 'Chuyển cấp', Resolved: 'Đã giải quyết', Closed: 'Đã đóng' };
-export const CATEGORY_LABEL: Record<string, string> = { Security: 'Bảo mật', Account: 'Tài khoản', Transaction: 'Giao dịch', Receipt: 'Hóa đơn', Notification: 'Thông báo', Group: 'Nhóm', Question: 'Câu hỏi' };
+export const CATEGORY_LABEL: Record<string, string> = { Security: 'Bảo mật', Account: 'Tài khoản', Transaction: 'Giao dịch', Receipt: 'Hóa đơn', Notification: 'Thông báo', Group: 'Nhóm', Question: 'Câu hỏi', PersonalDataRequest: 'Dữ liệu cá nhân' };
 export const SCOPE_LABEL: Record<string, string> = { Accounts: 'Ví và số dư', Transactions: 'Giao dịch', Budgets: 'Ngân sách', Draft: 'Tạo giao dịch nháp' };
 export const APPROVAL_TYPE_LABEL: Record<string, string> = { UnlockUser: 'Mở khóa khách', CancelDeletion: 'Hủy yêu cầu xóa', TransferGroupOwner: 'Chuyển chủ nhóm' };
 export const APPROVAL_STATUS_LABEL: Record<string, string> = { Pending: 'Chờ duyệt', Approved: 'Đã duyệt', Rejected: 'Từ chối', Failed: 'Thất bại' };
@@ -79,7 +80,7 @@ export function errorCode(e: unknown): string | undefined {
 }
 export const httpStatus = (e: unknown) => (axios.isAxiosError(e) ? e.response?.status : undefined);
 
-export const fmtDateTime = (v: string | null | undefined) => (v ? new Date(v).toLocaleString('vi-VN', { hour12: false, timeZone:'Asia/Ho_Chi_Minh' }) : '—');
+export const fmtDateTime = (v: string | null | undefined) => fmtDate(v);   // một kiểu ngày giờ cho cả web
 export const fmtVnd = (cents: number) => `${new Intl.NumberFormat('vi-VN').format(cents)} ₫`;   // tiền là BIGINT đồng (VND), không chia 100
 export const fmtRate = (v: number | null) => (v === null ? '—' : `${Math.round(v * 100)}%`);
 

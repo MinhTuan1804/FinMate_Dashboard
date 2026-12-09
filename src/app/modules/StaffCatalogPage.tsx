@@ -1,6 +1,6 @@
 import { useModuleTab } from './useModuleActions';
 import { PageHeader } from '../Shared';
-import { AiRulesPage } from '../AiPages';
+import { AiRulesPage, AiTryPanel } from '../AiPages';
 import { CatalogPage } from '../CorePages';
 import { ModuleTabs } from './ModuleParts';
 
@@ -18,6 +18,9 @@ export function StaffCatalogPage() {
     <ModuleTabs tabs={tabs} />
     {tab === 'categories'
       ? <CatalogPage kind="categories" embedded apiBase="/ops/catalog/categories" />
-      : <AiRulesPage title="Thương hiệu và từ khóa" keys={['brands', 'keywords']} apiBase="/ops/catalog/ai-rules" />}
+      : <>
+          <AiRulesPage title="Thương hiệu và từ khóa" keys={['brands', 'keywords', 'history']} historyChoices={[['brand', 'Thương hiệu'], ['keyword', 'Từ khóa']]} apiBase="/ops/catalog/ai-rules" />
+          <AiTryPanel apiBase="/ops/catalog/ai-rules" />
+        </>}
   </>;
 }

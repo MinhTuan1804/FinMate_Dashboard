@@ -26,7 +26,7 @@ const TYPE_ICON: Record<string, LucideIcon> = {
 };
 
 /** Mục liên quan -> trang trên web. Chỉ đường dẫn, không mang dữ liệu; trang đích tự kiểm quyền như bình thường. */
-function notificationRoute(item: Pick<OpsNotification, 'relatedEntityType' | 'relatedEntityId'>): string | null {
+function notificationRoute(item: Pick<OpsNotification, 'type' | 'relatedEntityType' | 'relatedEntityId'>): string | null {
   switch (item.relatedEntityType) {
     case 'SupportTicket': return item.relatedEntityId ? `/ops/tickets/${item.relatedEntityId}` : '/ops/tickets';
     case 'OpsApproval': return '/ops/approvals';
@@ -34,13 +34,13 @@ function notificationRoute(item: Pick<OpsNotification, 'relatedEntityType' | 're
     case 'EconomicAssumption': return '/ops/assumptions';
     case 'KnowledgeDocument': return '/ops/knowledge';
     case 'LegalVersion': return '/ops/legal';
-    case 'DataSubjectRequest': return '/ops/data-requests';
+    case 'DataSubjectRequest': return item.relatedEntityId ? `/ops/data-requests?id=${item.relatedEntityId}` : '/ops/data-requests';
     case 'User': return '/audit-logs';
-    case 'SubscriptionOrder': return '/ops/subscriptions';
+    case 'SubscriptionOrder': return '/ops/subscriptions?tab=orders';
     case 'SystemConfig': return '/settings/system';
-    case 'OpsIncident': return '/ops/monitoring';
+    case 'OpsIncident': return '/ops/monitoring?tab=incidents';
     case 'CommunityPost':
-    case 'CommunityComment': return '/ops/community';
+    case 'CommunityComment': return item.type === 'community_image_pending' ? '/ops/community?tab=images' : '/ops/community';
     case 'DataDeletionRequest': return '/data-deletion';
     default: return null;
   }

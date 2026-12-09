@@ -1,7 +1,6 @@
 import { useActions, useModuleTab } from './useModuleActions';
 import { useState } from 'react';
 import { api, type OpsMe } from '../../shared/api';
-import { isManagerOrAbove } from '../../shared/permissions';
 import { fmtDate, fmtDay } from '../../shared/format';
 import { PageHeader } from '../Shared';
 import { SearchField } from '../ui/ListControls';
@@ -11,7 +10,7 @@ import { useUrlState } from '../ui/useUrlState';
 import { ResourceView } from '../ui/ResourceView';
 import { Details, EditDialog, FilterSelect, ModuleTabs, Refresh, RejectDialog, ResourceTable, SafeLink, type Field } from './ModuleParts';
 
-type Document={id:string;title:string;source_name:string;source_url:string|null;as_of:string;effective_from:string;effective_to:string|null;status:string;version:number;chunks:number;text?:string};
+type Document={id:string;title:string;source_name:string;source_url:string|null;as_of:string;effective_from:string;effective_to:string|null;status:string;version:number;chunks:number;text?:string;submitted_by?:string|null};
 type Candidate={id:string;question_hash:string;count:number;first_seen:string;last_seen:string;status:string;topic_code:string|null;topic_label:string|null};
 type TopicRow={topic_code:string|null;topic_label:string|null;questions:number;occurrences:number};
 const noTopic='Chưa xác định chủ đề';
@@ -27,6 +26,7 @@ export function KnowledgeLibraryPage({me}:{me:OpsMe}) {
   const detail=useResource<Document>(`${base}/documents/${selected}`,{},Boolean(selected));
   const actions=useActions(base),canReview=me.capabilities.includes('ApproveAgentContent');
   const active=tab==='documents'?docs:candidates;
+  const own=docs.rows.find(r=>r.id===selected)?.submitted_by===me.id; // chỉ danh sách có người gửi; không ai duyệt bản nháp của chính mình
   return <><PageHeader title="Kho tri thức" description="Soạn tài liệu có nguồn và ngày số liệu, duyệt trước khi đưa vào câu trả lời của AI." action={<button className="btn btn--primary" onClick={()=>setCreating(true)}>Thêm tài liệu</button>}/>
     <ModuleTabs tabs={tabs}/>{actions.feedback}<div className="fm-card"><div className="fm-toolbar fm-filter-bar">
       {tab==='documents'&&<SearchField value={docs.search} onChange={docs.setSearch} placeholder="Tiêu đề hoặc nguồn"/>}
@@ -37,8 +37,9 @@ export function KnowledgeLibraryPage({me}:{me:OpsMe}) {
     {creating&&<EditDialog title="Thêm tài liệu tri thức" fields={fields} initial={{title:'',source_name:'',source_url:'',as_of:'',effective_from:'',effective_to:'',text:''}} onClose={()=>setCreating(false)} validate={d=>d.effective_to&&String(d.effective_to)<=String(d.effective_from)?'Ngày hết hiệu lực phải sau ngày bắt đầu.':''} onSave={async d=>{await actions.execute(()=>api.post(`${base}/documents`,{...d,source_url:d.source_url||null,as_of:`${d.as_of}T00:00:00+07:00`,effective_from:`${d.effective_from}T00:00:00+07:00`,effective_to:d.effective_to?`${d.effective_to}T00:00:00+07:00`:null}),'Đã gửi tài liệu nháp. Tài liệu cần được duyệt.');}}/>}
     {rejecting&&selected&&<RejectDialog title="Từ chối tài liệu" onClose={()=>setRejecting(false)} onReject={async note=>{await actions.execute(()=>api.post(`${base}/documents/${selected}/reject`,{note}),'Đã từ chối tài liệu.');}}/>}
     {selected&&<Details title={detail.data?.title||'Đọc tài liệu'} onClose={()=>setSelected(null)} actions={detail.data&&canReview&&<>
-      {detail.data.status==='Draft'&&<button className="btn btn--primary" onClick={()=>actions.confirm('Duyệt tài liệu này?','AI có thể trích dẫn tài liệu khi còn hiệu lực. Kiểm tra nội dung và nguồn trước khi duyệt.',()=>api.post(`${base}/documents/${selected}/approve`))}>Duyệt</button>}
-      {detail.data.status==='Draft'&&isManagerOrAbove(me.role)&&<button className="btn" onClick={()=>setRejecting(true)}>Từ chối</button>}
+      {detail.data.status==='Draft'&&own&&<span className="fm-hint">Bản nháp của bạn: cần người khác duyệt.</span>}
+      {detail.data.status==='Draft'&&!own&&<button className="btn btn--primary" onClick={()=>actions.confirm('Duyệt tài liệu này?','AI có thể trích dẫn tài liệu khi còn hiệu lực. Kiểm tra nội dung và nguồn trước khi duyệt.',()=>api.post(`${base}/documents/${selected}/approve`))}>Duyệt</button>}
+      {detail.data.status==='Draft'&&!own&&<button className="btn" onClick={()=>setRejecting(true)}>Từ chối</button>}
       {detail.data.status!=='Retired'&&detail.data.status!=='Rejected'&&<button className="btn" onClick={()=>actions.confirm('Gỡ tài liệu khỏi kho?','AI sẽ ngừng sử dụng tài liệu này.',()=>api.post(`${base}/documents/${selected}/retire`))}>Gỡ tài liệu</button>}</>}>
       <ResourceView {...detail} hasData={Boolean(detail.data)}>{detail.data&&<div className="module-detail"><dl className="result-kv"><div><dt>Nguồn</dt><dd><SafeLink href={detail.data.source_url}>{detail.data.source_name}</SafeLink></dd></div><div><dt>Ngày số liệu</dt><dd>{fmtDay(detail.data.as_of)}</dd></div><div><dt>Hiệu lực</dt><dd>{fmtDate(detail.data.effective_from)} → {fmtDate(detail.data.effective_to)}</dd></div><div><dt>Phiên bản / trạng thái</dt><dd>{detail.data.version} · {states.find(([s])=>s===detail.data?.status)?.[1]||detail.data.status}</dd></div></dl><article className="module-prose">{detail.data.text||'Chưa có nội dung.'}</article></div>}</ResourceView>
     </Details>}

@@ -78,6 +78,7 @@ export function OpsTicketDetailPage({ me }: { me: OpsMe }) {
   const t = detail.ticket, closed = t.status === 'Closed';
   const mine = t.assigneeUserId === me.id, manager = can('ManageTickets');
   const canWork = (mine || manager) && !closed;
+  const canChangeStatus = manager || t.status !== 'Escalated';   // ca đã chuyển cấp: chỉ Quản lý vận hành trở lên đổi được
   return <>
     <PageHeader title={t.subject} description={`Ca ${t.id}`} action={<Link className="btn" to="/ops/tickets">← Hàng đợi</Link>}/>
     <PageError message={error} retry={() => void load()}/>
@@ -115,9 +116,11 @@ export function OpsTicketDetailPage({ me }: { me: OpsMe }) {
           </dl>
           {!t.assigneeUserId && !closed && <button className="btn btn--primary" disabled={busy} onClick={() => void claim()}>Nhận ca</button>}
           {canWork && <div className="fm-form fm-form--stack">
-            <label>Đổi trạng thái<select value={status} onChange={e => setStatus(e.target.value)}><option value="">Chọn...</option>{SETTABLE_STATUSES.filter(s => s !== t.status).map(s => <option key={s} value={s}>{STATUS_LABEL[s]}</option>)}</select></label>
-            <div><button className="btn" disabled={busy || !status} onClick={() => void setTicketStatus()}>Cập nhật</button></div>
-            <div><button className="btn" disabled={busy} onClick={() => setDialog('escalate')}>Chuyển cấp</button></div>
+            {canChangeStatus ? <>
+              <label>Đổi trạng thái<select value={status} onChange={e => setStatus(e.target.value)}><option value="">Chọn...</option>{SETTABLE_STATUSES.filter(s => s !== t.status).map(s => <option key={s} value={s}>{STATUS_LABEL[s]}</option>)}</select></label>
+              <div><button className="btn" disabled={busy || !status} onClick={() => void setTicketStatus()}>Cập nhật</button></div>
+              {t.status !== 'Escalated' && <div><button className="btn" disabled={busy} onClick={() => setDialog('escalate')}>Chuyển cấp</button></div>}
+            </> : <p className="fm-hint">Ca đã chuyển cấp: chỉ Quản lý vận hành trở lên đổi được trạng thái.</p>}
             {can('EmergencyLock') && <div><button className="btn" disabled={busy} onClick={() => setDialog('lock')}>Khóa khẩn cấp khách</button></div>}
           </div>}
         </div>

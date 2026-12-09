@@ -1,4 +1,5 @@
 import { ReadableValue } from './ui/JsonReview';
+import { FormatFields, type FormatField } from './FormatFields';
 import { displayValue } from '../shared/labels';
 import { SuccessNotice } from './Shared';
 import { DialogOverlay } from './ui/DialogOverlay';
@@ -11,7 +12,7 @@ import { ConfirmDialog, ConfirmReasonDialog, EmptyState, LoadingRows, PageError 
 type Fmt={id:string;provider_key:string;package_name:string;version:number;status:'draft'|'active'|'archived';priority:number;patterns?:number;samples?:number};
 type Pattern={id:string;pattern_name:string;regex:string;transaction_type:string|null;priority:number;sample_text:string|null;is_active:boolean};
 type Sample={id:string;sample_text:string;expected_fields:Record<string,unknown>};
-type Detail=Fmt&{patterns:Pattern[];samples:Sample[]};
+type Detail=Fmt&{notes:string|null;patterns:Pattern[];fields:FormatField[];samples:Sample[]};
 type TryResult={matched:boolean;pattern_name:string|null;fields:Record<string,unknown>|null;broken_patterns:string[]};
 type Check={ready:boolean;problems:string[]};
 type Provider={providerKey:string;packageName:string;displayName:string};
@@ -61,6 +62,7 @@ export function FormatsPanel(){
           <span className="fm-actions"><button className="btn btn--small" onClick={runCheck} disabled={busy}>Kiểm tra</button>{draft&&<button className="btn btn--small btn--primary" onClick={()=>setConfirm({kind:'activate'})} disabled={busy}>Kích hoạt</button>}{detail.status!=='archived'&&<button className="btn btn--small" onClick={()=>setConfirm({kind:'archive'})} disabled={busy}>Lưu trữ</button>}{!draft&&<button className="btn btn--small" onClick={()=>setConfirm({kind:'clone'})} disabled={busy}>Nhân bản để sửa</button>}</span></div>
           {!draft&&<p className="fm-hint">Để chỉnh sửa, hãy tạo bản nháp mới từ phiên bản này. Phiên bản đang áp dụng được giữ nguyên cho đến khi bạn kích hoạt bản mới.</p>}<details className="technical-details"><summary>Thông tin ứng dụng nguồn</summary><dl className="result-kv"><div><dt>Mã ngân hàng / ví</dt><dd>{detail.provider_key}</dd></div><div><dt>Mã ứng dụng Android</dt><dd><code>{detail.package_name}</code></dd></div></dl></details>
           {check&&(check.ready?<div className="fm-success">Đủ điều kiện kích hoạt.</div>:<div className="error-box" role="alert"><span>Chưa đủ điều kiện: {check.problems.join(' · ')}</span></div>)}</div>
+        <FormatFields key={detail.id} format={detail} onChanged={refresh} onDelete={ask}/>
         <div className="fm-card"><div className="fm-toolbar"><h3>Quy tắc nhận dạng ({detail.patterns.length})</h3>{draft&&<button className="btn btn--small" onClick={()=>setPattern({priority:100,is_active:true})}>Thêm quy tắc</button>}</div>
           {detail.patterns.length?detail.patterns.map((p,index)=><div className="fm-list-row" key={p.id}><span><strong>{p.pattern_name.includes('_')?`Quy tắc ${index+1}`:p.pattern_name}</strong> <small>ưu tiên {p.priority} · {p.transaction_type?displayValue(p.transaction_type):'Tự nhận diện chiều tiền'}{p.is_active?'':' · đang tắt'}</small><br/><details className="technical-details"><summary>Chi tiết quy tắc nhận dạng</summary><p>Mã quy tắc: {p.pattern_name}</p><code className="fm-regex">{p.regex}</code></details></span>{draft&&<span className="fm-actions"><button className="btn btn--small" onClick={()=>setPattern(p)}>Sửa</button><button className="btn btn--small" onClick={()=>ask(`Xóa quy tắc ${p.pattern_name}`,async()=>{await api.delete(`${base}/${detail.id}/patterns/${p.id}`)})}>Xóa</button></span>}</div>):<EmptyState message="Chưa có quy tắc"/>}</div>
         <div className="fm-card"><h3>Thử một thông báo</h3><p className="fm-hint">Dán thông báo đã ẩn số tài khoản và tên người để kiểm tra khả năng nhận dạng. Lưu kết quả đúng làm mẫu; chỉ kích hoạt khi tất cả mẫu đều đạt.</p>

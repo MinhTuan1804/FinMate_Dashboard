@@ -1,7 +1,7 @@
 import { calendarRange } from '../../shared/dateRange';
 import { fmtDay, money } from '../../shared/format';
 import { PageHeader } from '../Shared';
-import { FilterSelect, Refresh, ResourceTable } from './ModuleParts';
+import { Refresh, ResourceTable } from './ModuleParts';
 import { useResource } from '../ui/useResource';
 import { useUrlState } from '../ui/useUrlState';
 
@@ -39,9 +39,9 @@ export function KpiPage() {
   return <>
     <PageHeader title="Tổng quan KPI" description="Sức khỏe sản phẩm theo ngày Việt Nam: đăng ký, giao dịch, thông báo ngân hàng, thuê bao. Chỉ có số đếm và tổng; ô nhóm quá nhỏ hiện là “<5”." />
     <div className="fm-card fm-toolbar fm-filter-bar">
-      <FilterSelect label="Khoảng ngày" value={preset} onChange={v => setPreset(v || '30')} options={presets} />
+      <label>Khoảng ngày<select value={preset} onChange={e => setPreset(e.target.value)}>{presets.map(([key, text]) => <option key={key} value={key}>{text}</option>)}</select></label>
       {preset === 'custom' && <><label>Từ ngày<input type="date" value={from} onChange={e => setFrom(e.target.value)} /></label><label>Đến ngày<input type="date" value={to} onChange={e => setTo(e.target.value)} /></label></>}
-      <FilterSelect label="Nhóm theo" value={grain} onChange={v => setGrain(v || 'day')} options={grains} />
+      <label>Nhóm theo<select value={params.granularity} onChange={e => setGrain(e.target.value)}>{grains.map(([key, text]) => <option key={key} value={key}>{text}</option>)}</select></label>
       <Refresh onClick={resource.reload} busy={resource.refreshing} updatedAt={resource.updatedAt} />
     </div>
     {range.error && <p role="alert">{range.error}</p>}

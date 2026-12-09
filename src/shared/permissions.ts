@@ -11,8 +11,6 @@ export const CAPABILITY_LABEL: Record<string, string> = {
 };
 /** Khớp policy AdminOnly của backend (mọi endpoint /admin/* trừ nội dung agent). */
 export const isAdminRole = (role: string) => role === 'Admin';
-/** Khớp policy ManagerOrAbove của backend: duyệt tri thức, giả định, quản lý gói đăng ký. */
-export const isManagerOrAbove = (role: string) => role === 'Admin' || role === 'OpsManager';
 export function hasAny(caps: string[], required: string | string[]): boolean { return (Array.isArray(required) ? required : [required]).some(c => caps.includes(c)); }
 export function homeFor(role: string, caps: string[]): string {
   if (role === 'Admin') return '/';

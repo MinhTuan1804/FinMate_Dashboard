@@ -127,7 +127,7 @@ export function errorText(error: unknown): string {
     if (!error.response) return 'Không kết nối được máy chủ. Kiểm tra kết nối rồi thử lại.';
     if (error.response.status === 429) return 'Bạn thao tác quá nhanh. Chờ một lát rồi thử lại.';
     if (error.response.status >= 500 && !error.response.data?.error?.message) return 'Máy chủ chưa xử lý được yêu cầu. Vui lòng thử lại.';
-    if (error.response?.status === 403) return 'Bạn không có quyền truy cập chức năng này';
+    if (error.response.status === 403 && !error.response.data?.error?.message) return 'Bạn không có quyền truy cập chức năng này';
     const failure = error.response?.data?.error;
     const details: string[] = Array.isArray(failure?.details) ? failure.details.map((item: { message?: string }) => item.message).filter(Boolean) : [];
     return [failure?.message || error.message, ...details].join(' · ');
