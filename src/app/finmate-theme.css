@@ -186,7 +186,7 @@ textarea { font-family: var(--font); line-height: 1.8; resize: vertical; }
 .detail-avatar { width: 64px; height: 64px; flex: none; display: grid; place-items: center; border-radius: 50%; background: var(--accent-soft); border: 2px solid var(--glass-rim); color: var(--accent); font-family: var(--heading); font-size: 22px; font-weight: 650; }
 .detail-summary h3 { font-size: 21px; margin: 0 0 8px; }
 .detail-audit-link { display: inline-flex; margin-top: 26px; font-size: 12px; font-weight: 550; }
-.module-detail img, .community-preview { border-radius: 18px; }
+.module-detail img { border-radius: 18px; }
 .module-facts>div { padding: 18px 0; }
 .module-facts dt { font-size: 11px; margin-bottom: 8px; }
 .module-facts dd { font-size: 13px; }

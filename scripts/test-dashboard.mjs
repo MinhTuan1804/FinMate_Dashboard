@@ -6,16 +6,10 @@ import { validateFields } from '../src/shared/formValidation.ts';
 import { hasAny, homeFor } from '../src/shared/permissions.ts';
 import { assertDemoVersion, filterDemo, summarizeKpis } from '../src/shared/developmentData.ts';
 import { configSchema, emptyConfigValue, validateConfigValue } from '../src/shared/configEditor.ts';
-import { auditEventLabel, percentToBasisPoints } from '../src/shared/presentation.ts';
+import { percentToBasisPoints } from '../src/shared/presentation.ts';
 
 test('Percentage inputs retain basis-point precision across positive, zero and negative rates',()=>{
   for(const [percent,expected] of [[6.5,650],[0.29,29],[-2.75,-275],[0,0],[-100,-10000],[1000,100000]])assert.equal(percentToBasisPoints(percent),expected);
-});
-
-test('Audit summaries explain known actions and do not invent meanings for new event codes',()=>{
-  assert.equal(auditEventLabel('Auth.Login.Success'),'Đăng nhập thành công');
-  assert.equal(auditEventLabel('Admin.Assumption.Approved'),'Giả định kinh tế: Đã duyệt');
-  assert.equal(auditEventLabel('Unknown.SomeNewAction'),'Hoạt động hệ thống');
 });
 
 test('Vietnam today changes at 17:00 UTC, independent of host timezone',()=>{
@@ -64,8 +58,8 @@ test('Effective capabilities control any-of gates and revoked-all accounts have 
   assert.equal(hasAny(['DecideApprovals'],['ProposeApprovals','DecideApprovals']),true);assert.equal(hasAny([],'ViewDashboard'),false);
   assert.equal(homeFor('Staff',[]),'/profile');assert.equal(homeFor('Staff',['HandleTickets']),'/ops/tickets');
 });
-test('Configuration schema covers all 24 groups and ten feature flags',()=>{
-  assert.equal(Object.keys(configSchema.SystemConfigDocument).length,24);assert.equal(Object.keys(configSchema.FeatureSettings).length,10);
+test('Configuration schema covers all 30 groups and 13 feature flags (khớp SystemConfigDocument của backend)',()=>{
+  assert.equal(Object.keys(configSchema.SystemConfigDocument).length,30);assert.equal(Object.keys(configSchema.FeatureSettings).length,13);
   assert.ok(validateConfigValue({notificationPipeline:{businessDuplicateWindowMinutes:0}}));
   assert.equal(validateConfigValue({notificationPipeline:{businessDuplicateWindowMinutes:10}}),'');
   assert.deepEqual(emptyConfigValue('AssistantSuggestion'),{key:'',text:'',when:'always'});

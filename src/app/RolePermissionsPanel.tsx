@@ -21,7 +21,6 @@ const GROUPS: [string, string[]][] = [
   ['Đề xuất & phê duyệt', ['ProposeApprovals', 'DecideApprovals']],
   ['Giám sát & thống kê', ['ViewDashboard', 'ViewOpsAudit', 'ViewAiStats', 'ViewMonitoring', 'ManageIncidents', 'ViewProductKpi']],
   ['Danh mục & tham số dự báo', ['MaintainCatalog', 'DraftForecastConfig', 'ApproveForecastConfig']],
-  ['Cộng đồng', ['ModerateCommunity', 'MuteCommunityAuthors']],
   ['Kho tri thức & giả định', ['ManageAgentContent', 'ApproveAgentContent']],
   ['Gói đăng ký & pháp lý', ['ManageSubscriptionPlans', 'ManageLegalDocuments']],
   ['Dữ liệu cá nhân', ['HandleDataRequests', 'ViewDataRequestCompliance']],

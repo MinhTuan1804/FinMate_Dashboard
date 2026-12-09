@@ -1,7 +1,7 @@
 import source from './systemConfigSchema.json' with {type:'json'};
 export type FieldSpec={type:string;default?:unknown;min?:number;max?:number;maxLength?:number};
 export const configSchema=source as Record<string,Record<string,FieldSpec>>;
-export const advancedGroups:Record<string,string>={notificationPipeline:'Đọc thông báo & ghép giao dịch',forecast:'Dự báo & nhắc nhở',groups:'Tài chính nhóm',support:'Hỗ trợ khách hàng',monitoring:'Giám sát hệ thống',agent:'Trợ lý tư vấn tài chính',economicFeeds:'Nguồn số liệu kinh tế',marketData:'Dữ liệu thị trường',community:'Cộng đồng',categories:'Bảng màu danh mục',assistant:'Gợi ý hội thoại',refunds:'Hoàn tiền',duplicates:'Giao dịch trùng',transfers:'Chuyển tiền giữa ví',snapshots:'Lưu số dư đối chiếu',listenerHealth:'Sức khỏe đọc thông báo',loans:'Sổ vay nợ',dataExport:'Xuất dữ liệu cá nhân',kpi:'KPI sản phẩm',opsNotifications:'Thông báo nội bộ cho nhân sự'};
+export const advancedGroups:Record<string,string>={notificationPipeline:'Đọc thông báo & ghép giao dịch',forecast:'Dự báo & nhắc nhở',groups:'Tài chính nhóm',support:'Hỗ trợ khách hàng',monitoring:'Giám sát hệ thống',agent:'Trợ lý tư vấn tài chính',economicFeeds:'Nguồn số liệu kinh tế',marketData:'Dữ liệu thị trường',categories:'Bảng màu danh mục',assistant:'Gợi ý hội thoại',refunds:'Hoàn tiền',duplicates:'Giao dịch trùng',transfers:'Chuyển tiền giữa ví',snapshots:'Lưu số dư đối chiếu',listenerHealth:'Sức khỏe đọc thông báo',loans:'Sổ vay nợ',dataExport:'Xuất dữ liệu cá nhân',kpi:'KPI sản phẩm',opsNotifications:'Thông báo nội bộ cho nhân sự',notifications:'Thông báo ngân hàng',dataRequests:'Yêu cầu dữ liệu cá nhân',savingGoals:'Mục tiêu tiết kiệm'};
 export const configLabels:Record<string,string>={
   enabled:'Bật',key:'Mã',code:'Mã',name:'Tên',text:'Nội dung',title:'Tiêu đề',body:'Nội dung',start:'Bắt đầu',end:'Kết thúc',when:'Ngữ cảnh',hex:'Mã màu',label:'Tên hiển thị',
   businessDuplicateWindowMinutes:'Thời gian phát hiện giao dịch trùng (phút)',selfTransferMergeWindowMinutes:'Khoảng ghép chuyển tiền giữa ví (phút)',
@@ -31,6 +31,11 @@ Object.assign(configLabels,advancedGroups,{
   matchWindowMinutes:'Khoảng ghép giao dịch (phút)',maxAmount:'Số tiền tối đa',maxMessageLength:'Độ dài lời nhắn tối đa',defaultMessage:'Lời nhắn mặc định',
   deeplinkHost:'Địa chỉ mở ứng dụng ngân hàng',deeplinkReturnUrl:'Liên kết quay về FinMate',recommendationReuseMinutes:'Thời gian giữ gợi ý (phút)',supportMinSharePercent:'Tỷ lệ tối thiểu để gợi ý phương pháp bổ trợ (%)',
   maintenance:'Bảo trì',appVersion:'Phiên bản ứng dụng',features:'Tính năng',limits:'Ngưỡng cảnh báo',sync:'Đồng bộ',theme:'Giao diện ứng dụng',qrTransfer:'Chuyển khoản bằng mã QR',financeMethods:'Phương pháp tài chính',
+  categoryHierarchy:'Danh mục cha con (giữ tắt tới khi app hiện dạng cây)',method:'Phương pháp dự báo số dư',purchaseMinWindowDays:'Số ngày xét tối thiểu khi đánh giá khoản mua',maxQuoteAgeHours:'Hạn dùng giá vàng (giờ)',emergencyFundMonths:'Số tháng chi tiêu của quỹ khẩn cấp (0 = tắt gợi ý)',emergencyFundHorizonMonths:'Hạn của mục tiêu quỹ khẩn cấp gợi ý (tháng)',
+  retryMaxAgeHours:'Cửa sổ thử lại thông báo (giờ)',maxDeadlineYears:'Hạn mục tiêu xa nhất (năm)',
+  deadlines:'Mốc hạn',acknowledge:'Phản hồi tiếp nhận',access:'Cung cấp dữ liệu',erasure:'Xoá dữ liệu',other:'Loại khác',days:'Số ngày',unit:'Đơn vị (workingDays hoặc calendarDays)',
+  erasureSafetyDays:'Xoá sớm hơn hạn (ngày)',dueSoonHours:'Báo sắp hạn trước (giờ)',alertRetryHours:'Thử gửi lại email nhắc hạn (giờ)',staffCreatesPerHour:'Yêu cầu một nhân viên tạo mỗi giờ',
+  customerLookupsPerHour:'Lượt tra khách mỗi giờ',extraWorkingDays:'Ngày làm bù',
 });
 export const configLabel=(key:string)=>configLabels[key]||key.replace(/([a-z])([A-Z])/g,'$1 $2');
 export function emptyConfigValue(type:string):unknown {

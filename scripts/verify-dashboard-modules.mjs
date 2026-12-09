@@ -24,22 +24,22 @@ async function request(path,{session,method='GET',body,expected=200}={}){
   return {status:response.status,data:data?.data,envelope:data};
 }
 async function login(email){const response=await request('/auth/login',{method:'POST',body:{email,password}});assert.ok(response.data?.accessToken);sessions.push(response.data);return response.data;}
-const readPaths=['/admin/knowledge/documents','/admin/knowledge/candidates','/admin/assumptions','/ops/forecast/accuracy?windowDays=30','/ops/forecast/feedback','/admin/market-sources','/admin/market-documents','/admin/market-events','/admin/fuel-prices','/admin/monitoring/provider-formats','/admin/monitoring/error-events','/ops/community/reports','/ops/community/images','/ops/legal/draft','/ops/legal/versions','/ops/subscriptions/features','/ops/subscriptions/plans','/ops/subscriptions/orders'];
+const readPaths=['/admin/knowledge/documents','/admin/knowledge/candidates','/admin/assumptions','/ops/forecast/accuracy?windowDays=30','/ops/forecast/feedback','/admin/market-sources','/admin/market-documents','/admin/market-events','/admin/fuel-prices','/admin/monitoring/provider-formats','/admin/monitoring/error-events','/ops/legal/draft','/ops/legal/versions','/ops/subscriptions/features','/ops/subscriptions/plans','/ops/subscriptions/orders'];
 try{
   const admin=await login('qa-admin@finmate.local');
   const otp=await request('/ops/auth/status',{session:admin});assert.equal(otp.data.required,false,'QA must already be configured for synthetic no-OTP testing.');
   for(const path of readPaths){const r=await request(path,{session:admin});assert.ok(r.data!==undefined,`${path} must have data`);}
   const config=(await request('/admin/system-config',{session:admin})).data;
-  assert.equal(Object.keys(config.content).length,24);assert.equal(Object.keys(config.content.features).length,10);
+  assert.equal(Object.keys(config.content).length,30);assert.equal(Object.keys(config.content.features).length,13);
   await writeFile(resolve(out,'qa-config-before.json'),JSON.stringify(config,null,2));
   const staff=await login('qa-staff@finmate.local');
-  for(const path of ['/admin/knowledge/documents','/admin/assumptions','/ops/forecast/feedback','/ops/community/reports','/ops/community/images'])await request(path,{session:staff});
+  for(const path of ['/admin/knowledge/documents','/admin/assumptions','/ops/forecast/feedback'])await request(path,{session:staff});
   for(const path of ['/ops/forecast/accuracy','/ops/subscriptions/plans','/ops/legal/draft','/admin/market-sources','/admin/monitoring/error-events'])await request(path,{session:staff,expected:403});
   const manager=await login('qa-manager@finmate.local');
-  for(const path of ['/admin/knowledge/documents','/admin/assumptions','/ops/forecast/accuracy','/ops/community/reports','/ops/legal/draft','/ops/subscriptions/plans'])await request(path,{session:manager});
+  for(const path of ['/admin/knowledge/documents','/admin/assumptions','/ops/forecast/accuracy','/ops/legal/draft','/ops/subscriptions/plans'])await request(path,{session:manager});
   await request('/admin/market-sources',{session:manager,expected:403});
   const user=await login('qa-demo@finmate.local');
-  for(const path of ['/admin/knowledge/documents','/ops/forecast/feedback','/ops/community/reports','/ops/legal/draft','/ops/subscriptions/plans'])await request(path,{session:user,expected:403});
+  for(const path of ['/admin/knowledge/documents','/ops/forecast/feedback','/ops/legal/draft','/ops/subscriptions/plans'])await request(path,{session:user,expected:403});
   if(process.env.FINMATE_QA_MUTATIONS==='1'){
     const stamp=Date.now().toString(36);
     const assumption=(await request('/admin/assumptions',{session:staff,method:'POST',expected:201,body:{key:`qa_fe_${stamp}`,rateBps:650,unit:'year',sourceName:'Synthetic QA source',sourceUrl:'https://example.org/qa',asOf:'2026-11-18T00:00:00+07:00'}})).data;

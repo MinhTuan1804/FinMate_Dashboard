@@ -30,7 +30,6 @@ const AssumptionsPage=lazy(()=>import('./modules/AssumptionsPage').then(m=>({def
 const ForecastConfigPage=lazy(()=>import('./modules/ForecastConfigPage').then(m=>({default:m.ForecastConfigPage})));
 const StaffCatalogPage=lazy(()=>import('./modules/StaffCatalogPage').then(m=>({default:m.StaffCatalogPage})));
 const ForecastPage=lazy(()=>import('./modules/ForecastPage').then(m=>({default:m.ForecastPage})));
-const CommunityPage=lazy(()=>import('./modules/CommunityPage').then(m=>({default:m.CommunityPage})));
 const LegalPage=lazy(()=>import('./modules/LegalPage').then(m=>({default:m.LegalPage})));
 const SubscriptionsPage=lazy(()=>import('./modules/SubscriptionsPage').then(m=>({default:m.SubscriptionsPage})));
 const KpiPage=lazy(()=>import('./modules/KpiPage').then(m=>({default:m.KpiPage})));
@@ -68,7 +67,6 @@ export function App() {
     <Route path="/ops/data-requests" element={need('HandleDataRequests',<OpsDataRequestsPage me={ops}/>)}/>
     <Route path="/ops/catalog" element={need('MaintainCatalog',<StaffCatalogPage/>)}/>
     <Route path="/ops/forecast-config" element={need(['DraftForecastConfig','ApproveForecastConfig'],<ForecastConfigPage me={ops}/>)}/>
-    <Route path="/ops/community" element={need('ModerateCommunity',<CommunityPage me={ops}/>)}/>
     <Route path="/ops/legal" element={need('ManageLegalDocuments',<LegalPage me={ops}/>)}/>
     <Route path="/ops/subscriptions" element={need('ManageSubscriptionPlans',<SubscriptionsPage/>)}/>
     {!isAdmin&&<>{['/overview','/markets','/users','/roles','/audit-logs','/data-deletion','/categories','/providers','/finance-methods','/goal-templates','/survey','/settings/*','/ai-learning','/ai-usage'].map(path=><Route key={path} path={path} element={need('ManageSystem',<></>)}/>)}<Route path="/" element={<Navigate to={home} replace/>}/><Route path="/profile" element={<ProfilePage profile={profile} onLogout={signOut}/>}/></>}

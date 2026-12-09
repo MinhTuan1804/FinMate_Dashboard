@@ -1,5 +1,5 @@
 import { AuditActor } from './ui/AuditParts';
-import { ArrowUpRight, BellRing, ClipboardCheck, Clock3, Inbox, MessageSquareText, UserRoundSearch } from 'lucide-react';
+import { ArrowUpRight, BellRing, ClipboardCheck, Clock3, Inbox, UserRoundSearch } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { AiStats, AuditLog, DeletionRequest } from '../shared/models';
 import { calendarRange } from '../shared/dateRange';
@@ -28,7 +28,6 @@ export function HomePage(){
       <Link to="/ops/tickets"><span className="home-action-icon"><Inbox size={20} aria-hidden="true"/></span><ArrowUpRight className="home-action-arrow" size={16} aria-hidden="true"/><strong>{ops.data.openByStatus.reduce((n,r)=>n+r.count,0)}</strong><span>Ca hỗ trợ đang mở · xem hàng đợi</span></Link>
       <Link to="/ops/tickets?assignee=none"><span className="home-action-icon"><UserRoundSearch size={20} aria-hidden="true"/></span><ArrowUpRight className="home-action-arrow" size={16} aria-hidden="true"/><strong>{ops.data.unassigned}</strong><span>Ca chưa có người phụ trách</span></Link>
       <Link to="/ops/approvals"><span className="home-action-icon"><ClipboardCheck size={20} aria-hidden="true"/></span><ArrowUpRight className="home-action-arrow" size={16} aria-hidden="true"/><strong>{ops.data.pendingApprovals}</strong><span>Đề xuất chờ duyệt</span></Link>
-      <Link to="/ops/community"><span className="home-action-icon"><MessageSquareText size={20} aria-hidden="true"/></span><ArrowUpRight className="home-action-arrow" size={16} aria-hidden="true"/><strong>Cộng đồng</strong><span>Ảnh và báo cáo cần xử lý</span></Link>
       <Link to="/ops/monitoring?tab=incidents"><span className="home-action-icon"><BellRing size={20} aria-hidden="true"/></span><ArrowUpRight className="home-action-arrow" size={16} aria-hidden="true"/><strong>{monitoring.data?.activeIncidents??'—'}</strong><span>Sự cố đang mở</span></Link>
     </div>}</ResourceView></section><ServiceStatusPanel compact/></div>
     <div className="home-range-bar"><span className="home-range-label">Chất lượng AI theo thời gian</span><div className="fm-toolbar"><label>Khoảng ngày<select value={range} onChange={e=>setRange(e.target.value)}><option value="1">Hôm nay</option><option value="7">7 ngày</option><option value="30">30 ngày</option><option value="custom">Tùy chọn</option></select></label>{range==='custom'&&<><label>Từ ngày<input type="date" value={from} onChange={e=>setFrom(e.target.value)}/></label><label>Đến ngày<input type="date" value={to} onChange={e=>setTo(e.target.value)}/></label></>}</div></div>

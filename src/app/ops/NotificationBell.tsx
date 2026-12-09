@@ -17,7 +17,9 @@ const COUNT_KEY = '/ops/notifications/unread-count';
 const TYPE_ICON: Record<string, LucideIcon> = {
   ticket_new: Inbox, ticket_assigned: UserCheck, ticket_escalated: Inbox,
   approval_pending: ShieldCheck, approval_decided: ShieldCheck,
-  incident_opened: HeartPulse, community_report: Flag, community_image_pending: ImageIcon, data_deletion_requested: Trash2,
+  incident_opened: HeartPulse, data_deletion_requested: Trash2,
+  // Cộng đồng đã gỡ 2026-12-09; giữ icon cho dòng chuông cũ tới khi hết hạn giữ
+  community_report: Flag, community_image_pending: ImageIcon,
   ticket_customer_reply: MessageSquare, access_request_decided: KeyRound, ticket_overdue: Clock,
   draft_pending_review: FilePenLine, draft_decided: FilePenLine, emergency_lock: Lock,
   ticket_escalation_handled: CornerUpLeft, draft_stale: RefreshCw, legal_draft_ready: FileCheck,
@@ -39,8 +41,6 @@ function notificationRoute(item: Pick<OpsNotification, 'type' | 'relatedEntityTy
     case 'SubscriptionOrder': return '/ops/subscriptions?tab=orders';
     case 'SystemConfig': return '/settings/system';
     case 'OpsIncident': return '/ops/monitoring?tab=incidents';
-    case 'CommunityPost':
-    case 'CommunityComment': return item.type === 'community_image_pending' ? '/ops/community?tab=images' : '/ops/community';
     case 'DataDeletionRequest': return '/data-deletion';
     default: return null;
   }

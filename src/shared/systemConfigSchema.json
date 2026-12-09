@@ -59,9 +59,6 @@
     "marketAlerts": {
       "type": "bool"
     },
-    "community": {
-      "type": "bool"
-    },
     "subscriptions": {
       "type": "bool"
     },
@@ -76,6 +73,9 @@
       "default": true
     },
     "notificationAutoCommit": {
+      "type": "bool"
+    },
+    "categoryHierarchy": {
       "type": "bool"
     }
   },
@@ -775,6 +775,16 @@
     "minCoveragePercent": {
       "type": "int",
       "default": 60
+    },
+    "method": {
+      "type": "string",
+      "default": "mean_dow_income_sumband_v3"
+    },
+    "purchaseMinWindowDays": {
+      "type": "int",
+      "default": 30,
+      "min": 0.0,
+      "max": 90.0
     }
   },
   "EconomicFeedsSettings": {
@@ -848,6 +858,18 @@
     },
     "texts": {
       "type": "IReadOnlyDictionary<string, string>"
+    },
+    "emergencyFundMonths": {
+      "type": "int",
+      "default": 3,
+      "min": 0.0,
+      "max": 12.0
+    },
+    "emergencyFundHorizonMonths": {
+      "type": "int",
+      "default": 12,
+      "min": 1.0,
+      "max": 60.0
     }
   },
   "CategorySettings": {
@@ -1093,9 +1115,6 @@
     "marketData": {
       "type": "MarketDataSettings"
     },
-    "community": {
-      "type": "CommunitySettings"
-    },
     "categories": {
       "type": "CategorySettings"
     },
@@ -1128,6 +1147,15 @@
     },
     "opsNotifications": {
       "type": "OpsNotificationSettings"
+    },
+    "notifications": {
+      "type": "NotificationSettings"
+    },
+    "dataRequests": {
+      "type": "DataRequestSettings"
+    },
+    "savingGoals": {
+      "type": "SavingGoalSettings"
     }
   },
   "CategoryColor": {
@@ -1152,106 +1180,6 @@
     "when": {
       "type": "string",
       "default": "always"
-    }
-  },
-  "CommunitySettings": {
-    "topics": {
-      "type": "IReadOnlyList<CommunityTopic>"
-    },
-    "regions": {
-      "type": "IReadOnlyList<CommunityProvince>"
-    },
-    "foodKeywords": {
-      "type": "IReadOnlyList<string>"
-    },
-    "foodExcludes": {
-      "type": "IReadOnlyList<string>"
-    },
-    "bannedWords": {
-      "type": "IReadOnlyList<string>"
-    },
-    "maxPostsPerDay": {
-      "type": "int",
-      "min": 1,
-      "max": 100
-    },
-    "maxCommentsPerDay": {
-      "type": "int",
-      "min": 1,
-      "max": 500
-    },
-    "maxImagesPerDay": {
-      "type": "int",
-      "min": 1,
-      "max": 100
-    },
-    "maxPendingImages": {
-      "type": "int",
-      "min": 1,
-      "max": 100000
-    },
-    "maxVotesPerHour": {
-      "type": "int",
-      "min": 1,
-      "max": 1000
-    },
-    "maxReportsPerDay": {
-      "type": "int",
-      "min": 1,
-      "max": 500
-    },
-    "autoHideReportCount": {
-      "type": "int",
-      "min": 2,
-      "max": 100
-    },
-    "promptMaxAmountCents": {
-      "type": "long",
-      "min": 1,
-      "max": 100000000
-    },
-    "promptPerPlaceCooldownDays": {
-      "type": "int",
-      "min": 1,
-      "max": 365
-    },
-    "verifiedLookbackDays": {
-      "type": "int",
-      "min": 1,
-      "max": 365
-    }
-  },
-  "CommunityTopic": {
-    "code": {
-      "type": "string"
-    },
-    "name": {
-      "type": "string"
-    },
-    "requiresPlace": {
-      "type": "bool"
-    },
-    "tags": {
-      "type": "IReadOnlyList<string>"
-    }
-  },
-  "CommunityArea": {
-    "code": {
-      "type": "string"
-    },
-    "name": {
-      "type": "string"
-    }
-  },
-  "CommunityProvince": {
-    "code": {
-      "type": "string"
-    },
-    "name": {
-      "type": "string"
-    },
-    "areas": {
-      "type": "IReadOnlyList<CommunityArea>"
     }
   },
   "ErrorHint": {
@@ -1415,6 +1343,12 @@
     "maxSpreadPercent": {
       "type": "int",
       "default": 10
+    },
+    "maxQuoteAgeHours": {
+      "type": "int",
+      "default": 36,
+      "min": 1.0,
+      "max": 168.0
     }
   },
   "GoalMarketAlertSettings": {
@@ -1429,6 +1363,101 @@
     "cooldownDays": {
       "type": "int",
       "default": 30
+    }
+  },
+  "NotificationSettings": {
+    "retryMaxAgeHours": {
+      "type": "int",
+      "default": 48,
+      "min": 1.0,
+      "max": 720.0
+    }
+  },
+  "SavingGoalSettings": {
+    "maxDeadlineYears": {
+      "type": "int",
+      "default": 50,
+      "min": 1.0,
+      "max": 100.0
+    }
+  },
+  "DataRequestSettings": {
+    "deadlines": {
+      "type": "DataRequestDeadlines"
+    },
+    "erasureSafetyDays": {
+      "type": "int",
+      "default": 3,
+      "min": 0.0,
+      "max": 30.0
+    },
+    "dueSoonHours": {
+      "type": "int",
+      "default": 24,
+      "min": 1.0,
+      "max": 168.0
+    },
+    "alertRetryHours": {
+      "type": "int",
+      "default": 24,
+      "min": 1.0,
+      "max": 168.0
+    },
+    "staffCreatesPerHour": {
+      "type": "int",
+      "default": 30,
+      "min": 1.0,
+      "max": 500.0
+    },
+    "customerLookupsPerHour": {
+      "type": "int",
+      "default": 20,
+      "min": 1.0,
+      "max": 200.0
+    },
+    "holidays": {
+      "type": "IReadOnlyList<DataRequestHoliday>",
+      "default": []
+    },
+    "extraWorkingDays": {
+      "type": "IReadOnlyList<DateOnly>",
+      "default": []
+    }
+  },
+  "DataRequestDeadlines": {
+    "acknowledge": {
+      "type": "DeadlineRule"
+    },
+    "access": {
+      "type": "DeadlineRule"
+    },
+    "erasure": {
+      "type": "DeadlineRule"
+    },
+    "other": {
+      "type": "DeadlineRule"
+    }
+  },
+  "DeadlineRule": {
+    "days": {
+      "type": "int",
+      "min": 1.0,
+      "max": 60.0
+    },
+    "unit": {
+      "type": "string",
+      "default": "calendarDays"
+    }
+  },
+  "DataRequestHoliday": {
+    "name": {
+      "type": "string"
+    },
+    "start": {
+      "type": "DateOnly"
+    },
+    "end": {
+      "type": "DateOnly"
     }
   }
 }
