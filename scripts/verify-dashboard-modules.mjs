@@ -30,7 +30,7 @@ try{
   const otp=await request('/ops/auth/status',{session:admin});assert.equal(otp.data.required,false,'QA must already be configured for synthetic no-OTP testing.');
   for(const path of readPaths){const r=await request(path,{session:admin});assert.ok(r.data!==undefined,`${path} must have data`);}
   const config=(await request('/admin/system-config',{session:admin})).data;
-  assert.equal(Object.keys(config.content).length,24);assert.equal(Object.keys(config.content.features).length,10);
+  assert.equal(Object.keys(config.content).length,30);assert.equal(Object.keys(config.content.features).length,13);
   await writeFile(resolve(out,'qa-config-before.json'),JSON.stringify(config,null,2));
   const staff=await login('qa-staff@finmate.local');
   for(const path of ['/admin/knowledge/documents','/admin/assumptions','/ops/forecast/feedback'])await request(path,{session:staff});

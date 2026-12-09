@@ -74,6 +74,9 @@
     },
     "notificationAutoCommit": {
       "type": "bool"
+    },
+    "categoryHierarchy": {
+      "type": "bool"
     }
   },
   "GroupSettings": {
@@ -772,6 +775,16 @@
     "minCoveragePercent": {
       "type": "int",
       "default": 60
+    },
+    "method": {
+      "type": "string",
+      "default": "mean_dow_income_sumband_v3"
+    },
+    "purchaseMinWindowDays": {
+      "type": "int",
+      "default": 30,
+      "min": 0.0,
+      "max": 90.0
     }
   },
   "EconomicFeedsSettings": {
@@ -845,6 +858,18 @@
     },
     "texts": {
       "type": "IReadOnlyDictionary<string, string>"
+    },
+    "emergencyFundMonths": {
+      "type": "int",
+      "default": 3,
+      "min": 0.0,
+      "max": 12.0
+    },
+    "emergencyFundHorizonMonths": {
+      "type": "int",
+      "default": 12,
+      "min": 1.0,
+      "max": 60.0
     }
   },
   "CategorySettings": {
@@ -1122,6 +1147,15 @@
     },
     "opsNotifications": {
       "type": "OpsNotificationSettings"
+    },
+    "notifications": {
+      "type": "NotificationSettings"
+    },
+    "dataRequests": {
+      "type": "DataRequestSettings"
+    },
+    "savingGoals": {
+      "type": "SavingGoalSettings"
     }
   },
   "CategoryColor": {
@@ -1309,6 +1343,12 @@
     "maxSpreadPercent": {
       "type": "int",
       "default": 10
+    },
+    "maxQuoteAgeHours": {
+      "type": "int",
+      "default": 36,
+      "min": 1.0,
+      "max": 168.0
     }
   },
   "GoalMarketAlertSettings": {
@@ -1323,6 +1363,101 @@
     "cooldownDays": {
       "type": "int",
       "default": 30
+    }
+  },
+  "NotificationSettings": {
+    "retryMaxAgeHours": {
+      "type": "int",
+      "default": 48,
+      "min": 1.0,
+      "max": 720.0
+    }
+  },
+  "SavingGoalSettings": {
+    "maxDeadlineYears": {
+      "type": "int",
+      "default": 50,
+      "min": 1.0,
+      "max": 100.0
+    }
+  },
+  "DataRequestSettings": {
+    "deadlines": {
+      "type": "DataRequestDeadlines"
+    },
+    "erasureSafetyDays": {
+      "type": "int",
+      "default": 3,
+      "min": 0.0,
+      "max": 30.0
+    },
+    "dueSoonHours": {
+      "type": "int",
+      "default": 24,
+      "min": 1.0,
+      "max": 168.0
+    },
+    "alertRetryHours": {
+      "type": "int",
+      "default": 24,
+      "min": 1.0,
+      "max": 168.0
+    },
+    "staffCreatesPerHour": {
+      "type": "int",
+      "default": 30,
+      "min": 1.0,
+      "max": 500.0
+    },
+    "customerLookupsPerHour": {
+      "type": "int",
+      "default": 20,
+      "min": 1.0,
+      "max": 200.0
+    },
+    "holidays": {
+      "type": "IReadOnlyList<DataRequestHoliday>",
+      "default": []
+    },
+    "extraWorkingDays": {
+      "type": "IReadOnlyList<DateOnly>",
+      "default": []
+    }
+  },
+  "DataRequestDeadlines": {
+    "acknowledge": {
+      "type": "DeadlineRule"
+    },
+    "access": {
+      "type": "DeadlineRule"
+    },
+    "erasure": {
+      "type": "DeadlineRule"
+    },
+    "other": {
+      "type": "DeadlineRule"
+    }
+  },
+  "DeadlineRule": {
+    "days": {
+      "type": "int",
+      "min": 1.0,
+      "max": 60.0
+    },
+    "unit": {
+      "type": "string",
+      "default": "calendarDays"
+    }
+  },
+  "DataRequestHoliday": {
+    "name": {
+      "type": "string"
+    },
+    "start": {
+      "type": "DateOnly"
+    },
+    "end": {
+      "type": "DateOnly"
     }
   }
 }

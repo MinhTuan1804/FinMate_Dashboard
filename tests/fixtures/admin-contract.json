@@ -145,7 +145,7 @@
   },
   {
     "shape": "object",
-    "path": "/api/v1/admin/ai-stats",
+    "path": "/api/v1/ops/ai-stats",
     "itemCount": 0,
     "metaFields": null,
     "fields": [
