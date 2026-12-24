@@ -2,7 +2,8 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { ArrowRight, Eye, EyeOff, ShieldCheck } from 'lucide-react';
 import emailIcon from '../../assets/figma/login-email.svg';
 import lockIcon from '../../assets/figma/login-lock.svg';
-import { api, clearSession, errorText, getData, INTERNAL_ROLES, logout, needsOtp, PASSWORD_RULE, saveSession, STRONG_PASSWORD, sendOtp, verifyOtp, type Envelope, type Profile, type Session } from '../../shared/api';
+import { api, clearSession, errorText, getData, INTERNAL_ROLES, logout, needsOtp, saveSession, STRONG_PASSWORD, sendOtp, verifyOtp, type Envelope, type Profile, type Session } from '../../shared/api';
+import { PasswordChecklist } from '../ui/PasswordChecklist';
 /** Bước 1: email + mật khẩu. Bước 2 (nếu backend yêu cầu 2FA): mã OTP gửi qua email. `pending` = phiên đã có token nhưng chưa xác thực OTP (tải lại trang). */
 export function Login({onLogin,pending,onCancel}:{onLogin:(profile:Profile)=>void;pending:Profile|null;onCancel:()=>void}) {
   const [email,setEmail]=useState(''),[password,setPassword]=useState(''),[show,setShow]=useState(false);
@@ -43,8 +44,8 @@ export function Login({onLogin,pending,onCancel}:{onLogin:(profile:Profile)=>voi
   const security=<div className="login-security"><ShieldCheck size={16} aria-hidden="true"/> Chỉ dành cho đội ngũ FinMate</div>;
   if (temporaryToken) return <div className="login-screen"><div className="auth-shell">{brand}<header className="auth-heading"><h1>Đổi mật khẩu</h1><p>Bạn đang dùng mật khẩu tạm. Đặt mật khẩu mới để tiếp tục.</p></header><form className="login-card" onSubmit={changeTemporary}>
     <label>Mật khẩu mới<input className="input" type="password" value={next} onChange={e=>setNext(e.target.value)} required autoComplete="new-password"/></label>
-    <small>{PASSWORD_RULE}</small>
     <label>Nhập lại mật khẩu mới<input className="input" type="password" value={repeat} onChange={e=>setRepeat(e.target.value)} required autoComplete="new-password"/></label>
+    <PasswordChecklist value={next} repeat={repeat}/>
     {error&&<div className="error-box" role="alert">{error}</div>}
     <button className="btn btn--primary" disabled={busy||!STRONG_PASSWORD.test(next)||next!==repeat}>{busy?'Đang đổi...':'Đổi mật khẩu'}<ArrowRight size={18} aria-hidden="true"/></button>
     <button type="button" className="btn btn--ghost" onClick={cancel}>Dùng tài khoản khác</button>
