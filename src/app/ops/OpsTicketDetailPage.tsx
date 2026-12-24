@@ -35,8 +35,13 @@ function MessageRow({ ticketId, message }: { ticketId: string; message: Message 
 }
 
 /** Chi tiết ca: thread, trả lời, đổi trạng thái, chuyển cấp, khóa khẩn cấp, dữ liệu khách theo ca và (nếu có quyền) điều phối. */
+/** key theo id: sang ticket khác là dựng lại, nháp AI và ô trả lời của khách này không lọt sang khách kia. */
 export function OpsTicketDetailPage({ me }: { me: OpsMe }) {
   const { id = '' } = useParams();
+  return <TicketDetail key={id} id={id} me={me} />;
+}
+
+function TicketDetail({ me, id }: { me: OpsMe; id: string }) {
   const requestGeneration=useRef(0);
   const [detail, setDetail] = useState<TicketDetail | null>(null), [error, setError] = useState(''), [forbidden, setForbidden] = useState(false), [busy, setBusy] = useState(false);
   const [body, setBody] = useState(''), [internal, setInternal] = useState(false), [canned, setCanned] = useState<CannedReply[]>([]);

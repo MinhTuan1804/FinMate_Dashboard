@@ -77,20 +77,20 @@ export function ForecastConfigPage({ me }: { me: OpsMe }) {
     fields.forEach(m => { const v = valueAt(source, m.path); values[m.path] = m.type === 'holidays' ? JSON.stringify(v ?? []) : v; });
     return values;
   }
-  /** Chỉ gửi trường KHÁC bản đang chạy (không gửi cả 45 tham số). */
+  /** Chỉ gửi trường KHÁC bản nền (không gửi cả 45 tham số): bản nháp đang sửa, hoặc bản đang chạy khi soạn mới. Server gộp vào đúng bản nền đó. */
   function changesOf(values: Record<string, unknown>): Record<string, unknown> {
     const entries: [string, unknown][] = [];
     for (const m of fields) {
-      const active = valueAt(current.data?.sections, m.path);
+      const base = valueAt(editing ? editing.sections : current.data?.sections, m.path);
       const next = m.type === 'integer' ? Number(values[m.path]) : m.type === 'holidays' ? JSON.parse(String(values[m.path] || '[]')) : values[m.path];
-      if (JSON.stringify(next) !== JSON.stringify(active)) entries.push([m.path, next]);
+      if (JSON.stringify(next) !== JSON.stringify(base)) entries.push([m.path, next]);
     }
     return toPatch(entries);
   }
   function validateForm(values: Record<string, unknown>): string {
     try { fields.filter(m => m.type === 'holidays').forEach(m => { if (!Array.isArray(JSON.parse(String(values[m.path] || '[]')))) throw new Error(); }); }
     catch { return 'Danh sách ngày lễ phải là mảng JSON hợp lệ.'; }
-    if (!Object.keys(changesOf(values)).length) return 'Chưa đổi tham số nào so với bản đang chạy.';
+    if (!editing && !Object.keys(changesOf(values)).length) return 'Chưa đổi tham số nào so với bản đang chạy.';
     return '';
   }
 
