@@ -12,7 +12,7 @@ type TestResult={ok:boolean;detail:string};
 const base='/admin/secrets';
 const SOURCE:Record<Item['source'],[string,string]>={db:['Đã lưu trong hệ thống','good'],env:['Cấu hình tại dịch vụ','warn'],none:['Chưa cấu hình','']};
 const GROUPS:{owner:Owner;title:string;hint:string;master:string}[]=[
-  {owner:'ai',title:'Phân tích AI và đọc hóa đơn',hint:'Gemini, OpenRouter và Google Cloud Vision: dịch vụ AI và OCR dùng.',master:'AI Service'},
+  {owner:'ai',title:'Phân tích AI và đọc hóa đơn',hint:'Gemini và Google Cloud Vision: dịch vụ AI và OCR dùng.',master:'AI Service'},
   {owner:'backend',title:'Dịch vụ ứng dụng',hint:'Brevo (email OTP), Google OAuth (đăng nhập Google) và Firebase (thông báo đẩy).',master:'backend'},
 ];
 const connectionTitle=(title:string)=>title.replace('Firebase service account JSON (thông báo đẩy FCM)','Thông báo đẩy Firebase');

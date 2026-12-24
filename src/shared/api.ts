@@ -5,7 +5,9 @@ export const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || '/api/v1';
 const ACCESS_KEY = 'finmate_token';
 const REFRESH_KEY = 'finmate_refresh_token';
 export type Envelope<T> = { success: boolean; data: T; error?: { code?: string; message?: string; details?: unknown }; meta?: { cursor?: string | null; total?: number; offset?: number; limit?: number } };
-export type Session = { accessToken: string; refreshToken: string; expiresAt?: string };
+export type Session = { accessToken: string; refreshToken: string; expiresAt?: string; mustChangePassword?: boolean };
+export const STRONG_PASSWORD = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,}$/;
+export const PASSWORD_RULE = 'Ít nhất 8 ký tự, gồm chữ hoa, chữ thường, số và ký tự đặc biệt.';
 export type Profile = { id: string; email: string; displayName: string; role: string };
 
 export const api = axios.create({ baseURL: API_BASE_URL });
